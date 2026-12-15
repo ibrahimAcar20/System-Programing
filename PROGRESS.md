@@ -25,7 +25,15 @@
 
 - Docker Desktop bağlantısı `docker version` ile doğrulandı (desktop-linux, Engine 29.10.1). `docker image inspect` yerel sis-dev:local imajını doğruladı. Henüz sis-app veya sis-db container'ı yok.
 
-**Sıradaki iş** — start.sh için ağ, volume ve PostgreSQL hazırlık kontrolünü planla.
+- Docker geliştirme ortamı ffd9c0a ile feature/docker-bash-setup dalına gönderildi. git ls-remote ile uzak commit doğrulandı. main ve develop 6aa7f75 üzerinde kaldı.
+
+### 15 Aralık 2026 — Issue #1, start.sh ilk aşaması
+
+- scripts/start.sh Docker erişimini kontrol ediyor. .env yoksa yalnızca ağ ve volume adları için .env.example kullanılıyor. Bash komutları olarak çalıştırılmadan okunan adlar doğrulanıyor. Kaynaklarda sis.project etiketi ve sürücü kontrol ediliyor.
+- Docker Desktop üzerinde sis-net (bridge) ve sis-data (local) oluşturuldu. Proje kökünden ve scripts dizininden çalıştırıldığında docker inspect ile ağ kimliğinin ve volume oluşturma zamanının aynı kaldığı doğrulandı. Ağa bağlı container yok. Veritabanı kalıcılığı henüz test edilmedi.
+- Bash 3.2 ile sözdizimi kontrolü ve ShellCheck geçti. Geçici yapılandırmalarla geçersiz ağ adı, eksik volume adı ve Docker bağlantı hatası denendi. Üçünde de script hata koduyla durdu.
+
+**Sıradaki iş** — İlk aşamayı onayla feature dalına kaydet. Ardından postgres:latest için çalışma anında parola, veri dizini ve süre sınırlı hazır olma kontrolünü planla.
 
 ## Aralık 2026 takvimi
 
@@ -47,7 +55,7 @@
 
 | Etkinlik | Hedef | Son kontrol |
 | --- | ---: | --- |
-| Commit | 20 | Aktif dal geçmişinde 3 |
+| Commit | 20 | Aktif dal geçmişinde 4 |
 | Issue | 8 | 1 açık (#1) |
 | Pull Request | 6 | 0 |
 | Kod incelemesi | 5 | Kontrol edilmedi |
