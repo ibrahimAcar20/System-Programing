@@ -1,0 +1,16 @@
+# Only send the CMake project and C++ sources to Docker.
+**
+!CMakeLists.txt
+!include/
+include/**
+!include/**/*.hpp
+!src/
+src/**
+!src/**/*.cpp
+!tests/
+tests/**
+!tests/**/*.cpp
+
+# Keep local configuration out of every directory.
+**/.env
+**/.env.*

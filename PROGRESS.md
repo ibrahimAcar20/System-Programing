@@ -10,7 +10,22 @@
 
 - .gitignore ve .env.example hazırlandı. git check-ignore ile .env ve .env.local dışlandı, .env.example istisnası doğrulandı. bash -n ve git diff --check geçti. POSTGRES_PASSWORD boş bırakıldı. Başlatma sırasında parola güvenli biçimde alınmalı.
 
-**Sıradaki iş** — Commit kapsamını onaylat, ardından Dockerfile aşamasına geç. Docker henüz çalıştırılmadı.
+- 90e87a6 ve 6b634c4 commit’leri feature/docker-bash-setup dalına gönderildi. git ls-remote ile uzak dalın 6b634c4 olduğu, main ve develop dallarının 6aa7f75 üzerinde kaldığı doğrulandı. git rev-list --count HEAD sonucu 3.
+
+- Homebrew ile GitHub CLI kuruldu. gh --version çıktısı 2.106.1. CLI oturumu sonraki adımda doğrulandı.
+- 15 Aralık 2026 — Yeniden başlatma sonrası GitHub cihaz giriş sayfası ve API üçer kez HTTP 200 döndürdü. gh issue list oturum açılmasını istedi. Pano henüz doğrulanmadı.
+
+- 15 Aralık 2026 — GitHub CLI ile ibrahimAcar20 hesabı doğrulandı. [Issue #1](https://github.com/ibrahimAcar20/System-Programing/issues/1) açıldı. Depoya bağlı özel SIS Development projesine eklendi ve In Progress yapıldı. GitHub API ile durum ve [SIS Board](https://github.com/users/ibrahimAcar20/projects/1/views/2) görünümü doğrulandı. Hocanın erişimi teslimden önce kontrol edilmeli.
+
+### 15 Aralık 2026 — Issue #1, Docker geliştirme ortamı
+
+- Dockerfile ve .dockerignore hazırlandı. Debian bookworm-slim tabanlı geliştirme imajı `docker build -t sis-dev:local .` ile ARM64 üzerinde oluşturuldu. /app altında yalnızca beklenen 8 proje dosyası bulundu.
+- Ağsız geçici container içinde CMake 3.25.1 ve g++ 12.2.0 ile C++17 örneği derlendi. pkg-config libpqxx 6.4.5 buldu. ldd bağlantıyı doğruladı ve örnek `Student ID = 42` yazdı. Bu ortam kontrolü 8–10 uygulama testine dahil değil.
+- Uygulama ve CMake hedefi henüz boş olduğu için imaj Bash ile açılıyor. CLI hazır olduğunda derleme ve çalıştırma aşamalarını ayırıp giriş komutunu güncelle. PostgreSQL bağlantısı henüz sınanmadı. Issue #1 açık ve In Progress.
+
+- Docker Desktop bağlantısı `docker version` ile doğrulandı (desktop-linux, Engine 29.10.1). `docker image inspect` yerel sis-dev:local imajını doğruladı. Henüz sis-app veya sis-db container'ı yok.
+
+**Sıradaki iş** — start.sh için ağ, volume ve PostgreSQL hazırlık kontrolünü planla.
 
 ## Aralık 2026 takvimi
 
@@ -30,14 +45,14 @@
 
 Önceki özetteki asgari sayılar resmî yönergeden henüz doğrulanmadı. Sayıları yalnızca kanıtla güncelle.
 
-| Etkinlik | Hedef | İlk kontrol |
+| Etkinlik | Hedef | Son kontrol |
 | --- | ---: | --- |
-| Commit | 20 | Aktif dal geçmişinde 1 |
-| Issue | 8 | Kontrol edilmedi |
-| Pull Request | 6 | Kontrol edilmedi |
+| Commit | 20 | Aktif dal geçmişinde 3 |
+| Issue | 8 | 1 açık (#1) |
+| Pull Request | 6 | 0 |
 | Kod incelemesi | 5 | Kontrol edilmedi |
 | Wiki sayfası veya güncellemesi | 10 | Kontrol edilmedi |
-| Project Board güncellemesi | 15 | Kontrol edilmedi |
+| Project Board güncellemesi | 15 | #1 eklendi ve durumu değiştirildi. Puanlama sayımı teyit bekliyor. |
 
 ## Teslim kontrol listesi
 
