@@ -42,7 +42,15 @@
 - İlk tekrar denemesi Docker Desktop’ın /host_mnt ön eki nedeniyle durdu. Yol kontrolü düzeltildi. docker stop sonrası betikle yeniden başlatma ve tekrar çalıştırma geçti. Container kimliği ve pg_control_system() içindeki sistem kimliği değişmedi. Öğrenci kaydıyla kalıcılık sınaması henüz yapılmadı.
 - start.sh için bash -n ve ShellCheck geçti. git diff --check temiz. Toplu ShellCheck kontrolünde henüz boş olan stop.sh, status.sh, reset.sh ve push.sh için SC2148 alındı. Bu kontroller uygulama testlerine dahil değil. sis-db çalışıyor, kalıcı sis-app henüz yok. Issue #1 açık ve In Progress.
 
-**Sıradaki iş** — PostgreSQL aşamasını onayla feature dalına gönder. Ardından sis-app bağlantısını ve yaşam döngüsü betiklerini ele al.
+### 15 Aralık 2026 — Issue #1, iki container ve Bash
+
+- PostgreSQL aşaması 47153d2 ile feature/docker-bash-setup dalına gönderildi. git ls-remote ile doğrulandı. Issue açık ve panoda In Progress.
+- Yerel common.sh yapılandırma ve sahiplik kontrollerini paylaştırıyor. start.sh sis-app geliştirme container’ını sis-net ağına ekliyor. Geçici C++17/libpqxx programı sis-db üzerinden SELECT ile 42 döndürdü. CLI henüz geliştirilmedi.
+- stop.sh ve start.sh ikişer kez çalıştırıldı. status.sh önce iki durmuş, sonra iki çalışan container gösterdi. Yeniden başlatma sonrası aynı sorgu geçti. Bu test kayıt kalıcılığını doğrulamıyor.
+- İlk sis-app 30 saniye sonunda 137 ile kapandı. Yeni container’lar için --init eklendi. Ayrı denemede SIGTERM ile 0,11 saniyede kapandı (143). Mevcut sis-app eski ayarla çalışıyor.
+- Altı Bash dosyası bash -n ve shellcheck -x kontrolünden geçti. reset.sh ve push.sh argümansız çalışmayı reddetti. Gerçek yeniden oluşturma ve Docker Hub yayını yapılmadı. reset.sh volume ve parola dosyasını koruyacak şekilde tasarlandı.
+- 15 Aralık 2026 — 7. commit için altı Bash dosyasında sözdizimi, ShellCheck ve git diff --check başarılı. status.sh iki container’ın çalıştığını ve PostgreSQL’in bağlantı kabul ettiğini doğruladı. Issue #1 açık.
+- **Sıradaki iş** — Onayla container’ları yeniden oluşturup kapanışı ve kayıt kalıcılığını doğrula. 16 Aralık'ta CLI ve testler.
 
 ## Aralık 2026 takvimi
 
@@ -60,7 +68,7 @@
 
 | Etkinlik | Hedef | Son kontrol |
 | --- | ---: | --- |
-| Commit | 20 | Aktif dal geçmişinde 5 |
+| Commit | 20 | Aktif dal geçmişinde 7 |
 | Issue | 8 | 1 açık (#1) |
 | Pull Request | 6 | 0 |
 | Kod incelemesi | 5 | Kontrol edilmedi |

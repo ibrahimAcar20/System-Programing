@@ -2,52 +2,14 @@
 set -euo pipefail
 trap 'printf "start.sh failed at line %s\n" "$LINENO" >&2' ERR
 
-fail() {
-    printf 'Error: %s\n' "$1" >&2
-    exit 1
-}
+# shellcheck source=scripts/common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-# Resolve paths relative to this script, even when called from another directory.
-root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-config="$root/.env"
-if [[ ! -e "$config" ]]; then
-    config="$root/.env.example"
-    printf 'Using non-secret settings from .env.example\n'
+app_state=$(container_state "$app_container")
+db_state=$(container_state "$db_container")
+if ! docker image inspect sis-dev:local >/dev/null 2>&1; then
+    docker build -t sis-dev:local "$root"
 fi
-[[ -f "$config" && -r "$config" ]] || fail "Cannot read configuration."
-
-# Treat configuration as data. Never execute lines from .env.
-network=''
-volume=''
-db_container=''
-db_name=''
-db_user=''
-while IFS= read -r line || [[ -n "$line" ]]; do
-    line=${line%$'\r'}
-    case "$line" in
-        DOCKER_NETWORK=*) network=${line#*=} ;;
-        DB_VOLUME=*) volume=${line#*=} ;;
-        DB_CONTAINER=*) db_container=${line#*=} ;;
-        POSTGRES_DB=*) db_name=${line#*=} ;;
-        POSTGRES_USER=*) db_user=${line#*=} ;;
-        POSTGRES_PASSWORD=?*) fail "Keep passwords out of project files." ;;
-    esac
-done < "$config"
-unset line
-
-name_pattern='^[a-zA-Z0-9][a-zA-Z0-9_.-]+$'
-[[ "$network" =~ $name_pattern ]] || fail "Missing or invalid DOCKER_NETWORK."
-[[ "$volume" =~ $name_pattern ]] || fail "Missing or invalid DB_VOLUME."
-[[ "$db_container" =~ $name_pattern ]] || fail "Missing or invalid DB_CONTAINER."
-identifier='^[a-z_][a-z0-9_]{0,62}$'
-[[ "$db_name" =~ $identifier ]] || fail "Missing or invalid POSTGRES_DB."
-[[ "$db_user" =~ $identifier ]] || fail "Missing or invalid POSTGRES_USER."
-
-command -v docker >/dev/null || fail "Docker CLI is missing."
-docker info >/dev/null 2>&1 || fail "Cannot reach Docker. Check Docker Desktop."
-
-# Reuse only resources created for this project.
-label='sis.project=student-information-system'
 if ! docker network inspect "$network" >/dev/null 2>&1; then
     docker network create --driver bridge --label "$label" "$network" >/dev/null
 fi
@@ -67,9 +29,7 @@ printf 'SIS infrastructure ready: network=%s volume=%s\n' "$network" "$volume"
 # Keep a stable, per-volume password outside the repository.
 secret_dir="$HOME/.config/sis"
 secret="$secret_dir/$volume.password"
-if docker container inspect "$db_container" >/dev/null 2>&1; then
-    owner=$(docker inspect -f '{{index .Config.Labels "sis.project"}}' "$db_container")
-    [[ "$owner" == student-information-system ]] || fail "Container name already in use."
+if [[ "$db_state" != missing ]]; then
     data_mount=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql"}}{{.Name}}{{end}}{{end}}' "$db_container")
     key_mount=$(docker inspect -f '{{range .Mounts}}{{if and (eq .Destination "/run/secrets/sis_password") (not .RW)}}{{.Source}}{{end}}{{end}}' "$db_container")
     # Docker Desktop can prefix macOS bind paths with /host_mnt.
@@ -111,3 +71,20 @@ docker exec -e PGUSER="$db_user" -e PGDATABASE="$db_name" "$db_container" sh -ec
     PGCONNECT_TIMEOUT=5 psql -X -w -h 127.0.0.1 -c "SELECT 1" >/dev/null
 '
 printf 'PostgreSQL ready: %s on %s\n' "$db_container" "$network"
+
+# Keep the development environment available for docker exec until the CLI is built.
+if [[ "$app_state" == missing ]]; then
+    docker run -d --init --name "$app_container" --label "$label" --network "$network" \
+        --mount "type=bind,src=$secret,dst=/run/secrets/sis_password,readonly" \
+        -e PGHOST="$db_container" -e PGDATABASE="$db_name" -e PGUSER="$db_user" \
+        -e PGCONNECT_TIMEOUT=5 sis-dev:local sleep infinity >/dev/null
+else
+    app_network=$(docker inspect -f '{{range $name, $settings := .NetworkSettings.Networks}}{{println $name}}{{end}}' "$app_container")
+    [[ "$app_network" == "$network" ]] || fail "Unexpected application network."
+    [[ "$app_state" == running ]] || docker start "$app_container" >/dev/null
+fi
+docker exec "$app_container" sh -ec '
+    test "$PGHOST" = "$1" && test "$PGDATABASE" = "$2" && test "$PGUSER" = "$3" || exit 1
+    test -s /run/secrets/sis_password
+' sh "$db_container" "$db_name" "$db_user"
+printf 'Development container ready: %s\n' "$app_container"
