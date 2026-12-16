@@ -1,0 +1,43 @@
+# SIS • Öğrenci Bilgi Sistemi
+
+SIS, öğrenci numarası, ad ve bölüm bilgilerini PostgreSQL'de saklayan bir C++17 komut satırı uygulamasıdır. Öğrencileri ekler, listeler, günceller ve açık onayla siler.
+
+## İlk çalıştırma
+
+Docker Desktop veya Docker Engine çalışırken, Bash bulunan bir terminalde proje kökünden çalıştırın. İlk kurulumda internet bağlantısı gerekir.
+
+```bash
+./scripts/start.sh
+./scripts/sis.sh build
+./scripts/sis.sh init
+./scripts/sis.sh list
+./scripts/sis.sh test
+```
+
+İlk liste boşsa yalnızca sütun başlıklarını görürsünüz. Testlerde beklenen sonuç `100% tests passed, 0 tests failed out of 10`. Çalışmanız bittiğinde `./scripts/stop.sh` ile iki container'ı durdurabilirsiniz.
+
+[Kurulum ve yapılandırma](INSTALL.md) · [Öğrenci işlemleri ve canlı demo](MANUAL.md)
+
+## Bir komut nasıl çalışır?
+
+```text
+Terminal → scripts/sis.sh → sis-app (C++17 ve libpqxx)
+                                │
+                         sis-net üzerinden TCP
+                                ↓
+                           sis-db (PostgreSQL) → sis-data
+```
+
+`sis.sh` derlenmiş programı uygulama container'ında çalıştırır. Program girişleri doğrular ve değerleri SQL sorgusuna ayrı parametreler olarak verir. PostgreSQL verileri kalıcı Docker volume'unda tutar. Bu kurulumda bilgisayarın 5432 portunu açmak gerekmez.
+
+| Dosya | Sorumluluk |
+| --- | --- |
+| `src/main.cpp` | Komut seçimi, işlem sınırları, günlük ve çıkış kodları |
+| `src/database.cpp` | Bağlantı için parola dosyası ve tablo oluşturma |
+| `src/student_service.cpp` | Giriş doğrulaması ve SQL sorguları |
+| `tests/test_main.cpp` | Geçici tablolarda işlem testleri ve giriş doğrulama |
+| `Dockerfile` | Geliştirme, derleme ve çalıştırma imajları |
+
+## Otomatik kontroller
+
+GitHub Actions, bu iş akışını içeren `feature/**`, `develop` ve `main` dallarına gönderimlerde ve `develop` veya `main` hedefli PR'larda Bash betiklerini denetler, CMake ile derler ve testleri çalıştırır. Yayın imajını ayrıca geçici veritabanına bağlar. Docker Hub yayını için [kurulum belgesindeki](INSTALL.md) ayrı yayın adımı gerekir.
