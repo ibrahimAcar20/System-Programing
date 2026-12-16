@@ -50,7 +50,20 @@
 - İlk sis-app 30 saniye sonunda 137 ile kapandı. Yeni container’lar için --init eklendi. Ayrı denemede SIGTERM ile 0,11 saniyede kapandı (143). Mevcut sis-app eski ayarla çalışıyor.
 - Altı Bash dosyası bash -n ve shellcheck -x kontrolünden geçti. reset.sh ve push.sh argümansız çalışmayı reddetti. Gerçek yeniden oluşturma ve Docker Hub yayını yapılmadı. reset.sh volume ve parola dosyasını koruyacak şekilde tasarlandı.
 - 15 Aralık 2026 — 7. commit için altı Bash dosyasında sözdizimi, ShellCheck ve git diff --check başarılı. status.sh iki container’ın çalıştığını ve PostgreSQL’in bağlantı kabul ettiğini doğruladı. Issue #1 açık.
-- **Sıradaki iş** — Onayla container’ları yeniden oluşturup kapanışı ve kayıt kalıcılığını doğrula. 16 Aralık'ta CLI ve testler.
+
+### 15 Aralık 2026 — Issue #1, veri kalıcılığı
+
+- 7. commit `c4ae370` GitHub'daki feature/docker-bash-setup dalında doğrulandı. Issue #1 açık ve In Progress.
+- Ayrı bir Docker ağında, geçici bir named volume ile çalıştırılan PostgreSQL'e psql üzerinden persistence_probe tablosunda 42 numaralı örnek kayıt eklendi. stop.sh ve start.sh sonrasında, ardından reset.sh --recreate sonrasında aynı kayıt okundu. İki container'ın kimliği değişti, volume oluşturma zamanı aynı kaldı.
+- Yeni uygulama container’ı --init ile SIGTERM aldı (143), PostgreSQL normal kapandı (0). Geçici Docker kaynakları temizlendi. Asıl sis-app ve sis-db kimlikleri değişmedi, status.sh bağlantıyı doğruladı. Bu bir altyapı testi. CLI üzerinden öğrenci işlemleri ve Docker Hub yayını henüz sınanmadı.
+### 16 Aralık 2026 — C++ öğrenci uygulaması
+
+- Aktif dal `feature/student-cli`, Docker altyapısını içeren `c4ae370` üzerinden oluşturuldu. GitHub kontrolünde yalnızca Docker Issue #1 açık ve In Progress durumundaydı. C++ için ayrı Issue henüz açılmadı.
+- CMake, C++17 ve libpqxx ile sis uygulaması derlendi. Öğrenci numarası baştaki sıfırları korumak için 1–12 basamaklı metin. Ad ve bölüm en fazla 100 karakter. Alanlar resmî yönerge geldiğinde karşılaştırılacak.
+- Özel karakterler parametreli sorgularla aktarılıyor. Başarıda commit, hata durumunda transaction nesnesinin ömrü bitince rollback uygulanıyor. Günlükler standart hata akışında UTC zaman, işlem ve sonuç koduyla tutuluyor. Kalıcı günlük dosyası oluşturulmuyor.
+- Geçici PostgreSQL container'ında 10 CTest geçti. CRUD, bulunamayan kayıt, mükerrer numara, iki yazmanın geri alınması, numara ve metin doğrulaması, özel karakterler kontrol edildi. CLI ile tekrar init, onaysız silme, hatalı bağlantı ve günlük çıktıları ayrıca denendi. Asıl sis veritabanında init ve list çalıştı, tabloda 0 kayıt var.
+- Çalıştırma sırası `./scripts/start.sh`, `./scripts/sis.sh build`, `./scripts/sis.sh init`, `./scripts/sis.sh list`. Kaynak değiştiğinde veya container yeniden oluşturulduğunda build tekrarlanır. `./scripts/sis.sh test` geçici tablolar kullanır. Örnek ekleme komutu `./scripts/sis.sh add 001 "İpek Kaya" "Yazılım"`. Silmek için `delete 001 --confirm` gerekir.
+- **Sıradaki iş** — GitHub incelemelerini planla. Docker imajında CLI derlemesini ve CI testlerini otomatikleştir. Docker Hub yayını, belgeler ve demo hazırlığı bekliyor.
 
 ## Aralık 2026 takvimi
 
@@ -68,7 +81,7 @@
 
 | Etkinlik | Hedef | Son kontrol |
 | --- | ---: | --- |
-| Commit | 20 | Aktif dal geçmişinde 7 |
+| Commit | 20 | Aktif dal geçmişinde 8 |
 | Issue | 8 | 1 açık (#1) |
 | Pull Request | 6 | 0 |
 | Kod incelemesi | 5 | Kontrol edilmedi |
@@ -83,15 +96,15 @@
 - [ ] Dockerfile, ayrı uygulama ve postgres:latest container'ları, özel bridge ağ ve named volume
 - [ ] Docker Compose kullanmadan start.sh, stop.sh, reset.sh, status.sh ve push.sh
 - [ ] set -euo pipefail, trap, .env okuma, tekrarlı çalıştırma, hazır olma kontrolü ve ShellCheck
-- [ ] Yeniden başlatma sonrası verilerin korunduğunu doğrula
+- [x] Yeniden başlatma sonrası verilerin korunduğunu doğrula
 
 ### C++ ve testler — 25 puan
 
-- [ ] C++11 veya üstü, CMake, libpqxx ve PostgreSQL bağlantısı
-- [ ] Komut satırında add, list, update ve delete
-- [ ] Başarılı işlemde commit, başarısız işlemde rollback
-- [ ] Giriş doğrulama, hata yönetimi ve günlükleme
-- [ ] 8–10 birim veya entegrasyon testi ve sonuçları
+- [x] C++11 veya üstü, CMake, libpqxx ve PostgreSQL bağlantısı
+- [x] Komut satırında add, list, update ve delete
+- [x] Başarılı işlemde commit, başarısız işlemde rollback
+- [x] Giriş doğrulama, hata yönetimi ve günlükleme
+- [x] 8–10 birim veya entegrasyon testi ve sonuçları
 
 ### CI/CD, Docker Hub ve belgeler — 10 puan
 
