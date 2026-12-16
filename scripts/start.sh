@@ -8,7 +8,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 app_state=$(container_state "$app_container")
 db_state=$(container_state "$db_container")
 if ! docker image inspect sis-dev:local >/dev/null 2>&1; then
-    docker build -t sis-dev:local "$root"
+    docker build --target development -t sis-dev:local "$root"
 fi
 if ! docker network inspect "$network" >/dev/null 2>&1; then
     docker network create --driver bridge --label "$label" "$network" >/dev/null

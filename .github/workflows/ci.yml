@@ -6,6 +6,15 @@ on:
   pull_request:
     branches: [develop, main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tested image to Docker Hub from main
+        type: boolean
+        default: false
+      version:
+        description: Release tag (vX.Y.Z)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -47,3 +56,29 @@ jobs:
           ./scripts/sis.sh init
           ./scripts/sis.sh add 001 "Test Student" "Physics"
           ./scripts/sis.sh list | grep -F "Test Student"
+
+      - name: Check release image against the same database
+        run: |
+          ./scripts/push.sh --check
+          docker run --rm --network sis-net --user "$(id -u):$(id -g)" \
+            --mount "type=bind,src=$HOME/.config/sis/sis-data.password,dst=/run/secrets/sis_password,readonly" \
+            -e PGHOST=sis-db -e PGDATABASE=sis -e PGUSER=sis_admin -e PGCONNECT_TIMEOUT=5 \
+            sis-release:check list | grep -F "Test Student"
+
+      - name: Publish verified version to Docker Hub
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+        env:
+          VERSION: ${{ inputs.version }}
+          HUB_USER: ${{ vars.DOCKERHUB_USERNAME }}
+          HUB_REPO: ${{ vars.DOCKERHUB_REPOSITORY }}
+          HUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected vX.Y.Z"; exit 1; }
+          [[ "$HUB_USER" =~ ^[a-z0-9][a-z0-9_-]*$ && "$HUB_REPO" =~ ^[a-z0-9][a-z0-9_-]*$ && -n "$HUB_TOKEN" ]] ||
+            { echo "Check Docker Hub variables and secret"; exit 1; }
+          image="docker.io/$HUB_USER/$HUB_REPO:$VERSION"
+          printf '%s' "$HUB_TOKEN" | docker login --username "$HUB_USER" --password-stdin
+          trap 'docker logout >/dev/null' EXIT
+          docker tag sis-release:check "$image"
+          docker push "$image"
