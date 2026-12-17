@@ -2,6 +2,19 @@
 
 SIS, öğrenci numarası, ad, soyad, bölüm ve e-posta bilgilerini PostgreSQL'de saklayan bir C++17 komut satırı uygulamasıdır. Öğrencileri ekler, listeler, günceller ve açık onayla siler.
 
+## Hazır uygulama imajı
+
+[Docker Hub · ibrahimacr20/sis-project-app](https://hub.docker.com/r/ibrahimacr20/sis-project-app)
+
+`v1.0` ve `latest` etiketleri Linux AMD64 ve ARM64 için yayımlandı. Belirli bir sürümü denemek için aşağıdaki komutları çalıştırın.
+
+```bash
+docker pull ibrahimacr20/sis-project-app:v1.0
+docker run --rm --network none ibrahimacr20/sis-project-app:v1.0 --help
+```
+
+Yardım ekranı veritabanı gerektirmez. Öğrenci işlemlerinden önce proje kökünde `./scripts/start.sh` çalıştırın. Bu adım eski tablolara soyad ve e-posta sütunlarını da ekler.
+
 ## İlk çalıştırma
 
 Docker Desktop veya Docker Engine çalışırken, Bash bulunan bir terminalde proje kökünden çalıştırın. İlk kurulumda internet bağlantısı gerekir.

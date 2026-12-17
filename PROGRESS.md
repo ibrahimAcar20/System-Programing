@@ -127,6 +127,13 @@
 - #8 ve #9. Derleme ve test ile imaj yayını ayrı. Yerel imaj kontrolü herkese açık indirmeyi kanıtlamaz. Yayın ve anonim çekme bekliyor.
 - Bu teknik notlar öğrenci öz incelemesi olarak sayılmadı. Sonraki adım PR kontrol listelerini öğrenciyle gözden geçirmek.
 
+### 17 Aralık 2026 — Docker Hub yayını (#5)
+
+- Öğrenci okul e-postası kullanımını ve herkese açık yayını onayladı. 6736479 kaynaklarından Buildx ile Linux AMD64 ve ARM64 için runtime imajı üretildi. İki mimaride yardım çıktısı doğrulandı.
+- [Docker Hub · ibrahimacr20/sis-project-app](https://hub.docker.com/r/ibrahimacr20/sis-project-app) üzerinde v1.0 ve latest aynı dizini gösteriyor. Digest `sha256:0384239c5089f82dbf30ef2ba5a967380562e22a9e1a04e1309b9361ac638bb6`. Docker Hub API oturumsuz yanıt verdi. Boş Docker ayarlarıyla iki pull ve yardım testi geçti. Katmanlar yerel önbellekteydi.
+- Eski üç sütunlu tabloda list ilk denemede 6 döndürdü. start.sh eksik sütunları ekledi. Önceki üç alanın sıralı özeti değişmedi. Yayımlanan imajla list 0 döndürdü ve 10/10 CTest geçti.
+- Sırada öz incelemeler ve onaylı birleştirme var. Docker etiketi ile Git sürüm etiketi ayrı işlemlerdir.
+
 ## Aralık 2026 takvimi
 
 15 Aralık kararıyla çalışma üç güne planlandı. 18 Aralık çalışma planına dahil değil. Blackboard’daki kesin son tarih ve saat henüz doğrulanmadı. Her gün ilgili testleri ve GitHub incelemelerini o işin parçası olarak yürüt.
@@ -170,8 +177,9 @@ Word yönergesi §6–7 asgari sayıları doğruluyor. Her PR için öz inceleme
 
 ### CI/CD, Docker Hub ve belgeler — 10 puan
 
-- [ ] GitHub Actions ile derleme, test ve yayınlama
-- [ ] Herkese açık Docker Hub imajını çekip çalıştırma
+- [x] GitHub Actions ile derleme ve test
+- [ ] İsteğe bağlı Actions yayın adımı denenmedi. Docker Hub yayını yerel Buildx ile yapıldı.
+- [x] Herkese açık Docker Hub imajını çekip çalıştırma
 - [ ] README.md, INSTALL.md, MANUAL.md ve LICENSE
 
 ### Sunum ve canlı demo — 30 puan

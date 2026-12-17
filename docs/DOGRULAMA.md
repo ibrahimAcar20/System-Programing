@@ -4,7 +4,7 @@
 
 [Kaynak 4a80dbc](https://github.com/ibrahimAcar20/System-Programing/tree/4a80dbc) · [Dal kontrolleri](https://github.com/ibrahimAcar20/System-Programing/actions/runs/50062330188) · [PR kontrolleri](https://github.com/ibrahimAcar20/System-Programing/actions/runs/50062339141)
 
-10 CTest senaryosu geçti. Ayrıca CI, hatalı e-posta için çıkış kodu 2 döndüğünü, günlüğe adresin yazılmadığını ve kayıtlı adresin değişmediğini doğruladı. Geçici ortamda iki başlatma, iki durdurma ve aynı veriyi yeniden okuma başarılı oldu. Tam temizleme yalnızca geçici test kaynaklarında denendi. Docker Hub yayını bekliyor.
+10 CTest senaryosu geçti. Ayrıca CI, hatalı e-posta için çıkış kodu 2 döndüğünü, günlüğe adresin yazılmadığını ve kayıtlı adresin değişmediğini doğruladı. Geçici ortamda iki başlatma, iki durdurma ve aynı veriyi yeniden okuma başarılı oldu. Tam temizleme yalnızca geçici test kaynaklarında denendi. Bu koşudan sonra [Docker Hub · ibrahimacr20/sis-project-app](https://hub.docker.com/r/ibrahimacr20/sis-project-app) üzerinde v1.0 ve latest yayımlandı. İki etiketin anonim erişimi ve v1.0 ile PostgreSQL listelemesi doğrulandı.
 
 ## Önceki sürümün arşiv denemesi
 
