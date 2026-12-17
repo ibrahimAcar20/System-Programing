@@ -7,25 +7,26 @@
 Önce `./scripts/sis.sh list` ile **00942** numarasının boş olduğunu kontrol edin. Doluysa aşağıdaki tüm adımlarda farklı bir boş numara kullanın. Yalnızca bu demo için eklediğiniz kaydı değiştirin.
 
 ```bash
-./scripts/sis.sh add 00942 "Deniz Kaya" "Bilgisayar Mühendisliği"
+./scripts/sis.sh add 00942 Deniz Kaya "Bilgisayar Mühendisliği" deniz@example.org
 ./scripts/sis.sh list
 ```
 
-Numara 1–12 rakamdan oluşur. Baştaki sıfırlar korunur. Ad ve bölüm 1–100 karakter olmalı, yalnızca boşluk içermemelidir. Birden fazla kelimeyi çift tırnak içine alın. Liste numaraya göre metin sırasındadır.
+Numara 1–12 rakamdan oluşur. Baştaki sıfırlar korunur. E-posta için deniz@example.org biçimini kullanın. Ad, soyad ve bölüm 1–100 karakter olmalı, yalnızca boşluk içermemelidir. Birden fazla kelimeyi çift tırnak içine alın. Liste numaraya göre metin sırasındadır.
 
 ## 2. Hata ve güncelleme
 
 Aynı numarayı tekrar eklemeyi deneyin. İlk komutun hata vermesi beklenir. `echo $?` son komutun çıkış kodunu gösterir.
 
 ```bash
-./scripts/sis.sh add 00942 "Başka Öğrenci" "Fizik"
+./scripts/sis.sh add 00942 Başka Öğrenci Fizik baska@example.org
 echo $?
 ```
 
-Beklenen kod `4`. Mevcut öğrencinin adı değişmez. Güncelleme için numarayı koruyarak hem adı hem bölümü verin.
+Beklenen kod `4`. Mevcut öğrencinin adı değişmez. İlk komut tüm alanları günceller. İkinci komut yalnızca e-postayı değiştirir.
 
 ```bash
-./scripts/sis.sh update 00942 "Deniz Kaya" "Yazılım Mühendisliği"
+./scripts/sis.sh update 00942 Deniz Kaya "Yazılım Mühendisliği" deniz@example.org
+./scripts/sis.sh update 00942 --email deniz.kaya@example.org
 ./scripts/sis.sh list
 ```
 
