@@ -41,3 +41,5 @@ Terminal → scripts/sis.sh → sis-app (C++17 ve libpqxx)
 ## Otomatik kontroller
 
 GitHub Actions, bu iş akışını içeren `feature/**`, `develop` ve `main` dallarına gönderimlerde ve `develop` veya `main` hedefli PR'larda Bash betiklerini denetler, CMake ile derler ve testleri çalıştırır. Yayın imajını ayrıca geçici veritabanına bağlar. Docker Hub yayını için [kurulum belgesindeki](INSTALL.md) ayrı yayın adımı gerekir.
+
+[Doğrulama raporu ve test kapsamı](docs/DOGRULAMA.md)
