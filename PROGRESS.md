@@ -103,6 +103,30 @@
 - Ayrı bir test ağında yanlış yapılandırma reddedildi. Kimlikler ve başlatma zamanları aynı kaldı. Doğru yapılandırma ile yeniden oluşturma sonrasında örnek kayıt hem geliştirme hem yayın imajında okundu. 10 CTest, ShellCheck ve actionlint geçti. GitHub Actions iş akışına aynı ağ ve kalıcılık kontrolü eklendi.
 - Sıradaki adım yeni kontrolü GitHub üzerinde doğrulamak. Yönergeyle uyumlu gerçek inceleme ve Wiki başlangıcı bekleniyor.
 
+### 17 Aralık 2026 — GitHub doğrulaması
+
+- #10 kartı In Progress. 978a79a düzeltmesi develop hedefli [taslak #11](https://github.com/ibrahimAcar20/System-Programing/pull/11) içinde. Push 50042704309 ve PR 50042716602 kontrolleri başarılı. 10/10 CTest geçti ve yanlış ağda reset işlemi durdu. İnceleme sırası #2, #7, #8, #9, #11.
+- [Wiki](https://github.com/ibrahimAcar20/System-Programing/wiki) açıldı. Ana sayfa ve 10 rehberin commit kimliği 8e1fe26 uzak Wiki deposunda doğrulandı. Ana sayfa oturumsuz erişime açık.
+- Yönergeye uygun inceleme bekleniyor. Henüz merge veya Docker Hub yayını yapılmadı. Sonraki aşamada gerçek inceleme kaydı ve birleştirme onayı gerekiyor.
+
+### 17 Aralık 2026 — Yönerge karşılaştırması ve taslak #14
+
+- Word §11 tüm proje için büyük harfli öğrenci numarası, ad ve soyad içeren ZIP istiyor. Blackboard ayrıca depo ve gerekli bağlantıları istiyor. Her iki kaynakta 18 Aralık 2025 yazıyor. Bu dönem için kesin tarih ve saat doğrulanmadı. Hesapların okul e-postasıyla açılmış olması zorunlu.
+- #12 ve #13 ile eski kayıtları koruyan soyad ve e-posta sütunları, e-posta doğrulaması ve kısmi güncelleme eklendi. Başlangıç otomatik derliyor ve tabloyu hazırlıyor. Stop ağı ve iki container’ı kaldırıp volume’u koruyor. Tam silme yalnızca açık purge seçeneği ve doğru volume adıyla çalışıyor.
+- Yalıtılmış ortamda iki başlangıç ve iki durdurma, kalıcılık, geçersiz e-posta, yeniden oluşturma, hatalı silme onayının reddi ve geçici volume temizliği geçti. ShellCheck, actionlint ve yerel ARM64 imaj derlemesi geçti. [Actions](https://github.com/ibrahimAcar20/System-Programing/actions/runs/50062330188) 10/10 CTest ve hatalı e-postanın günlüğe yazılmadığını doğruladı. [PR koşusu](https://github.com/ibrahimAcar20/System-Programing/actions/runs/50062339141) başarılı.
+- feature/student-fields-lifecycle dalındaki #14 önceki beş PR’a bağlı. Sekiz görev SIS v1.0 kilometre taşında. Wiki 3e53e08 ile haftalık not ve komutlar güncellendi. Sunum PDF ve demo soru listesi docs altında.
+- Sırada gerçek öz incelemeler, onaylı birleştirme, v1.0 etiketi, okul hesabıyla sis-project-app için v1.0 ve latest yayını, anonim indirme, README bağlantısı ve güncel teslim paketi var. Docker Hub ve Blackboard gönderilmedi.
+
+- Doğrulama raporu c895e6e ile güncellendi. Öğrenci kararıyla LICENSE şimdilik boş. Son push 50062747724 ve PR 50062755991 başarılı. PR günlüğü 10/10 CTest gösteriyor. Yerel ZIP adayında izlenen proje dosyaları, sunum ve demo var.
+
+### 17 Aralık 2026 — Kaynak ZIP denemesi ve teknik inceleme notları
+
+- c895e6e sürümünün teslim ZIP’i ayrı bir dizine açıldı. Geçici ağ, iki container ve ayrı volume ile ShellCheck, iki başlangıç, durum sorgusu ve 10/10 CTest geçti. Örnek öğrenci eklendi, e-postası değiştirildi. Durdurma ve yeniden başlatmadan sonra güncel adres listede bulundu. Örnek silindi ve test kaynakları temizlendi.
+- #2 ve #11. İlk sürüm yeniden oluştururken yalnızca veritabanı volume’unu doğruluyordu. #11 iki container’ın ağını ve bağlı parola dosyasını da kontrol ediyor. #14 bu denetimleri stop.sh içine taşıyor.
+- #7 ve #14. İşlem commit edilmeden kapanırsa PostgreSQL yazmaları geri alır. Eski şemada ayrı soyad ve e-posta yoktu. #14 mevcut satırları koruyup eksik sütunları ekliyor.
+- #8 ve #9. Derleme ve test ile imaj yayını ayrı. Yerel imaj kontrolü herkese açık indirmeyi kanıtlamaz. Yayın ve anonim çekme bekliyor.
+- Bu teknik notlar öğrenci öz incelemesi olarak sayılmadı. Sonraki adım PR kontrol listelerini öğrenciyle gözden geçirmek.
+
 ## Aralık 2026 takvimi
 
 15 Aralık kararıyla çalışma üç güne planlandı. 18 Aralık çalışma planına dahil değil. Blackboard’daki kesin son tarih ve saat henüz doğrulanmadı. Her gün ilgili testleri ve GitHub incelemelerini o işin parçası olarak yürüt.
@@ -115,16 +139,16 @@
 
 ## GitHub süreci — 20 puan
 
-Önceki özetteki asgari sayılar resmî yönergeden henüz doğrulanmadı. Sayıları yalnızca kanıtla güncelle.
+Word yönergesi §6–7 asgari sayıları doğruluyor. Her PR için öz inceleme listesi gerekli, akran incelemesi isteğe bağlı. §10 puan tablosu beş ölçüt sayarken §7 ayrıca 15 pano güncellemesi istiyor.
 
 | Etkinlik | Hedef | Son kontrol |
 | --- | ---: | --- |
-| Commit | 20 | Aktif dal geçmişinde 13 |
-| Issue | 8 | 6 açık (#1, #3–#6, #10) |
-| Pull Request | 6 | 4 taslak (#2, #7–#9) |
-| Kod incelemesi | 5 | 4 PR üzerinde 0 |
-| Wiki sayfası veya güncellemesi | 10 | 11 yerel sayfa, yayın bekliyor |
-| Project Board güncellemesi | 15 | 6 görev panoda, 6 görev In Progress. Puanlama sayımı teyit bekliyor. |
+| Commit | 20 | c895e6e itibarıyla 20 |
+| Issue | 8 | 8 açık (#1, #3–#6, #10, #12, #13) |
+| Pull Request | 6 | 6 taslak (#2, #7–#9, #11, #14) |
+| Kod incelemesi | 5 | 6 PR için kontrol listesi var, tamamlanan inceleme 0 |
+| Wiki sayfası veya güncellemesi | 10 | 12 sayfa, 3 Wiki commit’i. Düzenleme sayım yöntemi belirsiz. |
+| Project Board güncellemesi | 15 | 8 görev In Progress, #14 Todo. Puanlama sayımı teyit bekliyor. |
 
 ## Teslim kontrol listesi
 
