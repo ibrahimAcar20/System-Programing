@@ -1,6 +1,6 @@
 # SIS • Öğrenci Bilgi Sistemi
 
-SIS, öğrenci numarası, ad ve bölüm bilgilerini PostgreSQL'de saklayan bir C++17 komut satırı uygulamasıdır. Öğrencileri ekler, listeler, günceller ve açık onayla siler.
+SIS, öğrenci numarası, ad, soyad, bölüm ve e-posta bilgilerini PostgreSQL'de saklayan bir C++17 komut satırı uygulamasıdır. Öğrencileri ekler, listeler, günceller ve açık onayla siler.
 
 ## İlk çalıştırma
 
@@ -8,13 +8,11 @@ Docker Desktop veya Docker Engine çalışırken, Bash bulunan bir terminalde pr
 
 ```bash
 ./scripts/start.sh
-./scripts/sis.sh build
-./scripts/sis.sh init
 ./scripts/sis.sh list
 ./scripts/sis.sh test
 ```
 
-İlk liste boşsa yalnızca sütun başlıklarını görürsünüz. Testlerde beklenen sonuç `100% tests passed, 0 tests failed out of 10`. Çalışmanız bittiğinde `./scripts/stop.sh` ile iki container'ı durdurabilirsiniz.
+İlk liste boşsa yalnızca sütun başlıklarını görürsünüz. Testlerde beklenen sonuç `100% tests passed, 0 tests failed out of 10`. Çalışmanız bittiğinde `./scripts/stop.sh` ile iki container'ı ve ağı kaldırabilirsiniz. Kayıtlar volume içinde saklanır.
 
 [Kurulum ve yapılandırma](INSTALL.md) · [Öğrenci işlemleri ve canlı demo](MANUAL.md)
 

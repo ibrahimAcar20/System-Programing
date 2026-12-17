@@ -12,12 +12,10 @@ Bu sürümü içeren dalı açın. Proje kökünde `CMakeLists.txt`, `Dockerfile
 docker version
 ./scripts/start.sh
 ./scripts/status.sh
-./scripts/sis.sh build
-./scripts/sis.sh init
 ./scripts/sis.sh list
 ```
 
-`docker version` çıktısında sunucu bilgisi görünmelidir. Durum kontrolünde iki container için `running` ve PostgreSQL için `accepting connections` beklenir. Başlatma betiği veritabanının hazır olmasını bekler ve SQL sorgusuyla bağlantıyı doğrular. `init` mevcut tabloyu korur.
+`docker version` çıktısında sunucu bilgisi görünmelidir. Durum kontrolünde iki container için `running` ve PostgreSQL için `accepting connections` beklenir. Başlatma betiği veritabanının hazır olmasını bekler ve SQL sorgusuyla bağlantıyı doğrular. Başlatma sırasında uygulama derlenir ve `init` eski kayıtları korur. Eksik soyad ve e-posta alanları güncellenene kadar boş görünür.
 
 ## Ayarlar ve kalıcılık
 
@@ -37,8 +35,9 @@ Varsayılanlar için dosya oluşturmanız gerekmez. Özelleştirme gerekiyorsa i
 ## Günlük kullanım
 
 - Kaynak değişince `./scripts/sis.sh build` ile yeniden derleyin.
-- `./scripts/stop.sh` ve ardından `./scripts/start.sh` mevcut container'ları kullanır.
-- `./scripts/reset.sh --recreate` iki container'ı kaldırıp yeniden oluşturur. **Container içindeki geçici dosyalar silinir.** Veritabanı volume'u korunur. Ardından tekrar derleyin.
+- `./scripts/stop.sh` container'ları ve ağı kaldırır. Geçici dosyalar kaybolur. `./scripts/start.sh` aynı volume ile yeni container’lar oluşturur.
+- `./scripts/reset.sh --recreate` iki container'ı kaldırıp yeniden oluşturur. **Container içindeki geçici dosyalar silinir.** Veritabanı volume'u korunur. Derleme ve tablo hazırlığı otomatik yapılır.
+- **Kalıcı veri kaybı riski.** `reset.sh --purge VOLUME_ADI` yalnızca yapılandırmadaki volume adını aynen onayladığınızda veritabanını da siler. Demo sırasında kullanmayın.
 - Dockerfile içindeki geliştirme bağımlılıkları değişirse önce `docker build --target development -t sis-dev:local .` çalıştırın. Yeni imajın mevcut container'a uygulanması için yeniden oluşturma gerekir.
 
 ## Yayın imajını yerelde doğrulama
@@ -61,4 +60,4 @@ docker run --rm --network sis-net --user "$(id -u):$(id -g)" \
 
 İş akışı `main` dalına ulaştığında GitHub Actions değişkenlerine `DOCKERHUB_USERNAME` ve yalnızca depo adını içeren `DOCKERHUB_REPOSITORY` tanımlanır. `DOCKERHUB_TOKEN` GitHub Actions sırrı olarak saklanır. Herkese açık teslim için hedef deponun görünürlüğünü kontrol edin.
 
-Yayın onayından sonra Actions altında SIS CI iş akışını `main` üzerinden elle başlatın. `publish` seçeneğini işaretleyin ve daha önce kullanılmamış bir `vX.Y.Z` etiketi girin. Kontroller geçince aynı imaj gönderilir. Başka bir ortamda oturum açmadan sürümlü imajı çekip yardım komutunu doğrulayın. Yerel `push.sh` betiğindeki `--publish` seçeneği de gerçek yükleme yapar.
+Yayın onayından sonra Actions altında SIS CI iş akışını `main` üzerinden elle başlatın. `publish` seçeneğini işaretleyin ve sürüm için `v1.0` girin. Bu sürümde hem Actions hem yerel yayın komutu `latest` etiketini de günceller. Hedef `<okul-kullanıcı-adı>/sis-project-app` olmalıdır. Kontroller geçince aynı imaj gönderilir. Başka bir ortamda oturum açmadan sürümlü imajı çekip yardım komutunu doğrulayın. Yerel `push.sh` betiğindeki `--publish` seçeneği de gerçek yükleme yapar.
