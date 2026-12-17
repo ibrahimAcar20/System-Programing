@@ -12,7 +12,7 @@ on:
         type: boolean
         default: false
       version:
-        description: Release tag (vX.Y.Z)
+        description: Release tag (vX.Y or vX.Y.Z)
         type: string
         default: ''
 
@@ -45,8 +45,8 @@ jobs:
           ./scripts/start.sh
           ./scripts/status.sh
 
-      - name: Compile CLI and tests with CMake
-        run: ./scripts/sis.sh build
+      - name: Check repeatable startup
+        run: ./scripts/start.sh
 
       - name: Run CTest
         run: ./scripts/sis.sh test
@@ -54,8 +54,9 @@ jobs:
       - name: Verify CLI against the temporary database
         run: |
           ./scripts/sis.sh init
-          ./scripts/sis.sh add 001 "Test Student" "Physics"
-          ./scripts/sis.sh list | grep -F "Test Student"
+          ./scripts/sis.sh add 001 Test Student Physics test@example.org
+          ./scripts/sis.sh update 001 --email updated@example.org
+          ./scripts/sis.sh list | grep -F "updated@example.org"
 
       - name: Verify reset guards and data persistence on the disposable runner
         shell: bash
@@ -71,8 +72,7 @@ jobs:
           test "$before" = "$(docker inspect -f '{{.Id}} {{.State.StartedAt}}' sis-app sis-db)"
           rm .env
           ./scripts/reset.sh --recreate
-          ./scripts/sis.sh build
-          ./scripts/sis.sh list | grep -F "Test Student"
+          ./scripts/sis.sh list | grep -F "updated@example.org"
 
       - name: Check release image against the same database
         run: |
@@ -80,7 +80,18 @@ jobs:
           docker run --rm --network sis-net --user "$(id -u):$(id -g)" \
             --mount "type=bind,src=$HOME/.config/sis/sis-data.password,dst=/run/secrets/sis_password,readonly" \
             -e PGHOST=sis-db -e PGDATABASE=sis -e PGUSER=sis_admin -e PGCONNECT_TIMEOUT=5 \
-            sis-release:check list | grep -F "Test Student"
+            sis-release:check list | grep -F "updated@example.org"
+
+      - name: Check cleanup on the disposable runner
+        run: |
+          ./scripts/stop.sh
+          ./scripts/stop.sh
+          docker volume inspect sis-data >/dev/null
+          if docker network inspect sis-net 2>/dev/null; then exit 1; fi
+          ./scripts/start.sh
+          ./scripts/sis.sh list | grep -F "updated@example.org"
+          ./scripts/reset.sh --purge sis-data
+          if docker volume inspect sis-data 2>/dev/null; then exit 1; fi
 
       - name: Publish verified version to Docker Hub
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
@@ -91,7 +102,7 @@ jobs:
           HUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
           set -euo pipefail
-          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected vX.Y.Z"; exit 1; }
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "Expected vX.Y or vX.Y.Z"; exit 1; }
           [[ "$HUB_USER" =~ ^[a-z0-9][a-z0-9_-]*$ && "$HUB_REPO" =~ ^[a-z0-9][a-z0-9_-]*$ && -n "$HUB_TOKEN" ]] ||
             { echo "Check Docker Hub variables and secret"; exit 1; }
           image="docker.io/$HUB_USER/$HUB_REPO:$VERSION"
@@ -99,3 +110,7 @@ jobs:
           trap 'docker logout >/dev/null' EXIT
           docker tag sis-release:check "$image"
           docker push "$image"
+          if [[ "$VERSION" == v1.0 ]]; then
+            docker tag "$image" "${image%:*}:latest"
+            docker push "${image%:*}:latest"
+          fi
