@@ -75,7 +75,27 @@
 
 - Yerel `feature/ci` dalı öğrenci uygulamasının 5f25bfe sürümünden açıldı. İş akışı feature dallarına, develop ve main'e gönderimlerde ve develop ya da main hedefli PR'larda çalışacak. Depo erişimi salt okunur. Docker Hub yayını kapsam dışında.
 - actionlint, Bash sözdizimi, ShellCheck ve git diff --check geçti. Ayrı Docker kaynaklarında mevcut geliştirme imajı kullanılarak CMake derlemesi, 10/10 CTest ve örnek öğrenci ekleme/listeleme doğrulandı. Geçici ortamda kasıtlı test hatası ve boş test kümesi ayrı ayrı 8 çıkış kodu verdi. Bu denemeler proje testlerini değiştirmedi.
-- #4 panoda In Progress olarak doğrulandı. Bu commit oluşturulurken GitHub çalıştırması henüz başlamadı.
+- #4 panoda In Progress olarak doğrulandı. 9. commit `cf32194` feature/ci dalına gönderildi. 16 Aralık 2026 tarihinde [GitHub Actions çalışması](https://github.com/ibrahimAcar20/System-Programing/actions/runs/49855444039) başarılı oldu. verify işi 33 saniyede tamamlandı. GitHub kayıtlarında Bash, PostgreSQL, CMake, 10/10 CTest ve CLI ekleme/listeleme adımları doğrulandı.
+- Sıradaki iş, #2 incelemesi ve bağımlı dalların develop akışına alınması. Docker Hub yayını ve CD henüz yapılmadı.
+
+### 16 Aralık 2026 — Issue #5, Docker yayın imajı
+
+- Yerel `feature/docker-release` dalı `cf32194` üzerinden açıldı. Dockerfile geliştirme, derleme ve çalıştırma aşamalarına ayrıldı. start.sh geliştirme hedefini seçiyor. Yayın imajı varsayılan olarak yetkisiz kullanıcıyla CLI yardımını açıyor.
+- `./scripts/push.sh --check` yayın yapmadan imajı oluşturdu. ARM64 üzerinde ShellCheck, actionlint, 10 CTest ve geçici PostgreSQL üzerinden örnek öğrenci okuma geçti. Çalıştırma imajında g++, /app/src ve parola dosyası yoktu. Sürümsüz latest etiketi reddedildi.
+- Actions yayını yalnızca main üzerinde elle başlatılan, publish seçili ve vX.Y.Z sürümü girilmiş başarılı çalışmaya bağlı. DOCKERHUB_USERNAME ve DOCKERHUB_REPOSITORY değişkenleri ile DOCKERHUB_TOKEN sırrı gerekiyor. Docker Hub yayını ve anonim çekme henüz doğrulanmadı.
+
+### 16 Aralık 2026 — Issue #6, kurulum ve demo
+
+- README.md, INSTALL.md ve MANUAL.md yerelde hazırlandı. Lisans seçimi açık, LICENSE boş. #6 panoda Todo olarak kaldı.
+- Ayrı Docker ağı, container'lar ve volume ile mevcut geliştirme imajından yeniden derlendi. 00942 numaralı örnek kayıt eklendi, mükerrer ekleme 4 koduyla reddedildi. Güncellenen bölüm durdurma ve başlatmadan sonra korundu. 10/10 test geçti. Onaysız silme 2 döndürdü ve kaydı korudu. Onaylı silme sonrası geçici tabloda 0 kayıt doğrulandı.
+- Docker ve belge değişiklikleri feature/docker-release dalında. 17 Aralık için sıradaki işler #2 incelemesi, lisans seçimi, Docker Hub hedefi ve onay sonrası yayın ile temiz imaj çekme denemesi. Teslim saatini Blackboard üzerinden doğrula.
+
+### 17 Aralık 2026 — Teslim denemesi ve incelemeler
+
+- #2 Docker, #7 öğrenci CLI, #8 CI ve #9 yayın imajı ile belgeler için develop hedefli taslak PR'lar. Önceki dalın değişiklikleri sonraki dalda da bulunduğundan bu sırayla incelenmeli. GitHub incelemesi ve birleştirme bekleniyor.
+- #1, #3, #4, #5 ve #6 panoda In Progress. Doğrulama ayrıntıları docs/DOGRULAMA.md içinde. Yerel ARM64 imaj arşivi docker load ile açıldı. Docker Hub yayını ertelendi.
+- Wiki için 11 Markdown dosyası hazırlandı. Wiki Git deposu bulunamadığı için yayımlanamadı. Lisans kararı ve güncel Blackboard yönergesi bekleniyor. 2025 tarihli duyuru kopyası 2026 teslim tarihini doğrulamıyor.
+- Sıradaki işler gerçek inceleme, onaylı birleştirme, Wiki açılışı, lisans ve yayın kararı, README imaj bağlantısı ve teslim kontrolü.
 
 ## Aralık 2026 takvimi
 
@@ -93,21 +113,21 @@
 
 | Etkinlik | Hedef | Son kontrol |
 | --- | ---: | --- |
-| Commit | 20 | Aktif dal geçmişinde 9 |
+| Commit | 20 | Aktif dal geçmişinde 12 |
 | Issue | 8 | 5 açık (#1, #3–#6) |
-| Pull Request | 6 | 1 taslak (#2) |
-| Kod incelemesi | 5 | #2 üzerinde 0 |
-| Wiki sayfası veya güncellemesi | 10 | Kontrol edilmedi |
-| Project Board güncellemesi | 15 | 5 görev panoda, #1 ve #4 In Progress, 3 görev Todo. Puanlama sayımı teyit bekliyor. |
+| Pull Request | 6 | 4 taslak (#2, #7–#9) |
+| Kod incelemesi | 5 | 4 PR üzerinde 0 |
+| Wiki sayfası veya güncellemesi | 10 | 11 yerel sayfa, yayın bekliyor |
+| Project Board güncellemesi | 15 | 5 görev panoda, 5 görev In Progress. Puanlama sayımı teyit bekliyor. |
 
 ## Teslim kontrol listesi
 
 ### Bash ve Docker — 15 puan
 
 - [x] .gitignore ve güvenli .env.example şablonu
-- [ ] Dockerfile, ayrı uygulama ve postgres:latest container'ları, özel bridge ağ ve named volume
-- [ ] Docker Compose kullanmadan start.sh, stop.sh, reset.sh, status.sh ve push.sh
-- [ ] set -euo pipefail, trap, .env okuma, tekrarlı çalıştırma, hazır olma kontrolü ve ShellCheck
+- [x] Dockerfile, ayrı uygulama ve postgres:latest container'ları, özel bridge ağ ve named volume
+- [x] Docker Compose kullanmadan start.sh, stop.sh, reset.sh, status.sh ve push.sh
+- [x] set -euo pipefail, trap, .env okuma, tekrarlı çalıştırma, hazır olma kontrolü ve ShellCheck
 - [x] Yeniden başlatma sonrası verilerin korunduğunu doğrula
 
 ### C++ ve testler — 25 puan
@@ -127,7 +147,7 @@
 ### Sunum ve canlı demo — 30 puan
 
 - [ ] Her geliştirme aşamasında kodu açıklama pratiği
-- [ ] Temiz başlangıç, CRUD, hatalı giriş, rollback ve veri kalıcılığı demosu
+- [x] Temiz başlangıç, CRUD, hatalı giriş, rollback ve veri kalıcılığı demosu
 - [ ] Süreli prova ve hoca soruları
 
 ### Teslim
