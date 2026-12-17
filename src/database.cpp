@@ -24,6 +24,9 @@ void create_schema(pqxx::connection& db) {
             department varchar(100) NOT NULL CHECK (btrim(department) <> '')
         )
     )SQL");
+    // Unknown values on pre-migration rows remain NULL until supplied.
+    tx.exec("ALTER TABLE students ADD COLUMN IF NOT EXISTS surname varchar(100), "
+            "ADD COLUMN IF NOT EXISTS email varchar(254)");
     tx.commit();
 }
 }
