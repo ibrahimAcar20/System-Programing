@@ -97,6 +97,12 @@
 - Wiki için 11 Markdown dosyası hazırlandı. Wiki Git deposu bulunamadığı için yayımlanamadı. Lisans kararı ve güncel Blackboard yönergesi bekleniyor. 2025 tarihli duyuru kopyası 2026 teslim tarihini doğrulamıyor.
 - Sıradaki işler gerçek inceleme, onaylı birleştirme, Wiki açılışı, lisans ve yayın kararı, README imaj bağlantısı ve teslim kontrolü.
 
+### 17 Aralık 2026 — #10, yeniden oluşturma öncesi doğrulama
+
+- feature/safe-reset dalında iki container durdurulmadan önce ağ, salt okunur parola bağlantısı ve volume denetleniyor. Yanlış etiketli veya yanlış ağdaki kaynaklarla devam edilmiyor.
+- Ayrı bir test ağında yanlış yapılandırma reddedildi. Kimlikler ve başlatma zamanları aynı kaldı. Doğru yapılandırma ile yeniden oluşturma sonrasında örnek kayıt hem geliştirme hem yayın imajında okundu. 10 CTest, ShellCheck ve actionlint geçti. GitHub Actions iş akışına aynı ağ ve kalıcılık kontrolü eklendi.
+- Sıradaki adım yeni kontrolü GitHub üzerinde doğrulamak. Yönergeyle uyumlu gerçek inceleme ve Wiki başlangıcı bekleniyor.
+
 ## Aralık 2026 takvimi
 
 15 Aralık kararıyla çalışma üç güne planlandı. 18 Aralık çalışma planına dahil değil. Blackboard’daki kesin son tarih ve saat henüz doğrulanmadı. Her gün ilgili testleri ve GitHub incelemelerini o işin parçası olarak yürüt.
@@ -113,12 +119,12 @@
 
 | Etkinlik | Hedef | Son kontrol |
 | --- | ---: | --- |
-| Commit | 20 | Aktif dal geçmişinde 12 |
-| Issue | 8 | 5 açık (#1, #3–#6) |
+| Commit | 20 | Aktif dal geçmişinde 13 |
+| Issue | 8 | 6 açık (#1, #3–#6, #10) |
 | Pull Request | 6 | 4 taslak (#2, #7–#9) |
 | Kod incelemesi | 5 | 4 PR üzerinde 0 |
 | Wiki sayfası veya güncellemesi | 10 | 11 yerel sayfa, yayın bekliyor |
-| Project Board güncellemesi | 15 | 5 görev panoda, 5 görev In Progress. Puanlama sayımı teyit bekliyor. |
+| Project Board güncellemesi | 15 | 6 görev panoda, 6 görev In Progress. Puanlama sayımı teyit bekliyor. |
 
 ## Teslim kontrol listesi
 
