@@ -56,3 +56,10 @@ GitHub Actions, bu iş akışını içeren `feature/**`, `develop` ve `main` dal
 [Doğrulama raporu ve test kapsamı](docs/DOGRULAMA.md)
 
 [Sunum ve beş dakikalık demo provası](docs/DEMO.md)
+
+## Teknik başvuru kaynakları
+
+- [Docker volume yönetimi](https://docs.docker.com/engine/storage/volumes/) — PostgreSQL verilerinin container yeniden oluşturulduğunda korunması.
+- [PostgreSQL pg_isready](https://www.postgresql.org/docs/current/app-pg-isready.html) — başlangıç sırasında sunucunun bağlantı kabul edip etmediğinin denetlenmesi.
+- [PostgreSQL işlemleri](https://www.postgresql.org/docs/current/tutorial-transactions.html) — aynı işlemdeki değişikliklerin birlikte kaydedilmesi veya geri alınması.
+- [CTest komut kılavuzu](https://cmake.org/cmake/help/latest/manual/ctest.1.html) — derlenmiş testleri çalıştırma ve hata çıktısını inceleme.

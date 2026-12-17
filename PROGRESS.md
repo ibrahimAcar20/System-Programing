@@ -152,7 +152,19 @@
 - start.sh bu çağrının oluşturduğu container ve ağ kimliklerini saklıyor. EXIT tuzağı başarısızlık durumunda sadece bunları temizliyor. Kalıcı volume ve parola dosyası korunuyor. Eksik kaynaklarla yapılan iki ayrı denemede yeni container ve ağ kaldırıldı, mevcut container kimlikleri, başlangıç zamanları ve örnek satır korundu.
 - reset.sh doğrulanmış adla ikinci purge çağrısında 0 döndürdü. Yanlış ad reddedildi. Docker listeleme hatası kaynağın yokluğu olarak yorumlanmıyor.
 - Ad, soyad ve bölümde yalnızca Unicode boşluklarından oluşan girişler reddedildi. İki kelime arasındaki boşluğu içeren geçerli ad kabul edildi. CTest 10/10, ShellCheck ve actionlint geçti. ARM64 ve AMD64 yerel çalışma imajları U+00A0 için 2 döndürdü.
-- Sıradaki doğrulama GitHub Actions ve dağıtım sürümünün kontrolü.
+- b1a064c için Actions 50108394561 ve 50108410727 geçti. Onayla v1.0 ve latest güncellendi. Docker Hub API her iki etikette AMD64 ve ARM64 için aynı imaj dizinini gösterdi. Yeni digest `sha256:3b8ede60a123daf92683cb71be3e148d7a328caf2d94fd72aea29e77f3c04712`. Boş Docker ayarlarıyla pull başarılı oldu, yerel katmanlar önbellekteydi. İki etikette de U+00A0 reddedildi. v1.0 PostgreSQL listelemesi başarılı oldu.
+- ARM64 arşivi ve teslim adayı yenilendi. ZIP içindeki 29 dosya b1a064c ile karşılaştırıldı. Sonraki aşama öz inceleme ve birleştirme onayı.
+
+### 17 Aralık 2026 — Güncel ZIP ve uzak depo kontrolü
+
+- Teslim ZIP’indeki 29 dosya b1a064c ile aynı. Ayrı ağda Bash sözdizimi ve ShellCheck, iki başlangıç, 10/10 CTest, CRUD, mükerrer numara, özel boşluk, geçersiz e-posta, onaysız silme ve olmayan kaydı silme kontrolleri geçti. Güncel bölüm ve adres hem stop/start hem --recreate sonrasında okundu. Geçici volume için iki purge çağrısı da başarılı oldu.
+- Docker Hub iki etikette de aynı AMD64 ve ARM64 dizinini döndürdü. Uzak main ve develop hâlâ 6aa7f75 üzerinde, 21 dosya boş. Git v1.0 etiketi yok. Altı PR taslak, kayıtlı inceleme yok. Pano özel. Sırada öz inceleme ve onaylı birleştirme, ardından son dal ve teslim doğrulaması var.
+
+### 17 Aralık 2026 — Yayın öncesi inceleme
+
+- SIS panosu herkese açıldı ve görünürlük GitHub üzerinden doğrulandı. Altı dalın teknik incelemesinde ilk stop davranışı için #11 ve #14, öğrenci alanları ve sürüm etiketi için #14 kontrol edildi. Kişisel öz incelemeler ayrıca kaydedilmeli.
+- ShellCheck ve 10 CTest geçti. İzole bir başarısız CTest örneği 8 döndürdü ve sonraki adım çalışmadı. README kaynakları ve doğrulama raporu güncellendi. LICENSE sahibinin kararıyla boş kalıyor.
+- Sırada PR kontrolleri, sırayla birleştirme ve main üzerinden sürüm doğrulaması var.
 
 ## Aralık 2026 takvimi
 
@@ -170,12 +182,12 @@ Word yönergesi §6–7 asgari sayıları doğruluyor. Her PR için öz inceleme
 
 | Etkinlik | Hedef | Son kontrol |
 | --- | ---: | --- |
-| Commit | 20 | 850fe62 itibarıyla 22 |
-| Issue | 8 | 8 açıldı, #5 tamamlandı ve 7 açık |
+| Commit | 20 | b1a064c itibarıyla 23 |
+| Issue | 8 | 8 açıldı, 6 tamamlandı, #3 ve #6 açık |
 | Pull Request | 6 | 6 taslak (#2, #7–#9, #11, #14) |
-| Kod incelemesi | 5 | 6 PR için kontrol listesi var, tamamlanan inceleme 0 |
+| Kod incelemesi | 5 | 6 PR için kontrol listesi var, kişisel öz incelemeler teyit bekliyor |
 | Wiki sayfası veya güncellemesi | 10 | 12 sayfa, 4 Wiki commit’i ve toplam 22 sayfa değişikliği. Düzenleme sayım yöntemi belirsiz. |
-| Project Board güncellemesi | 15 | 7 görev In Progress, #5 Done, #14 Todo. Puanlama sayımı teyit bekliyor. |
+| Project Board güncellemesi | 15 | Pano açık, 6 Done, 3 In Progress. Puanlama sayımı teyit bekliyor. |
 
 ## Teslim kontrol listesi
 

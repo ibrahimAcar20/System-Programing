@@ -1,6 +1,20 @@
 # SIS sürüm doğrulaması · 17 Aralık 2026
 
-## Beş alanlı sürüm
+## Son kod değişiklikleri ve teslim denemesi
+
+[Kaynak b1a064c](https://github.com/ibrahimAcar20/System-Programing/tree/b1a064c) · [Dal kontrolleri](https://github.com/ibrahimAcar20/System-Programing/actions/runs/50108394561) · [PR kontrolleri](https://github.com/ibrahimAcar20/System-Programing/actions/runs/50108410727)
+
+Teslim arşivinden açılan uygulama ayrı bir Docker ağı ve volume üzerinde sınandı. On test geçti. Mükerrer numara, yalnızca özel boşluk içeren ad, hatalı e-posta ve onaysız silme reddedildi. Güncel bölüm ve e-posta hem yeniden başlatma hem de container’ları yeniden oluşturma sonrasında korundu.
+
+Eksik kaynaklarla derleme başarısız olduğunda başlangıç betiği yalnızca kendi oluşturduğu container’ları ve ağı kaldırdı. Önceden çalışan iki container’ın kimlikleri ve başlangıç zamanları aynı kaldı. Geçici volume için ikinci sıfırlama çağrısı başarıyla sonuçlandı.
+
+[Docker Hub etiketleri](https://hub.docker.com/r/ibrahimacr20/sis-project-app/tags) için doğrulanan AMD64 ve ARM64 imaj dizini aşağıdadır. Etiket daha sonra değişirse aynı sürümü seçmek için bu kimlik kullanılabilir.
+
+```bash
+docker run --rm --network none ibrahimacr20/sis-project-app@sha256:3b8ede60a123daf92683cb71be3e148d7a328caf2d94fd72aea29e77f3c04712 --help
+```
+
+## Beş alanlı sürümün ilk denemesi
 
 [Kaynak 4a80dbc](https://github.com/ibrahimAcar20/System-Programing/tree/4a80dbc) · [Dal kontrolleri](https://github.com/ibrahimAcar20/System-Programing/actions/runs/50062330188) · [PR kontrolleri](https://github.com/ibrahimAcar20/System-Programing/actions/runs/50062339141)
 
