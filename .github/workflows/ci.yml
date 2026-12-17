@@ -58,6 +58,17 @@ jobs:
           ./scripts/sis.sh update 001 --email updated@example.org
           ./scripts/sis.sh list | grep -F "updated@example.org"
 
+      - name: Reject malformed email without changing the record or logging its value
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          ./scripts/sis.sh update 001 --email invalid@ 2> "$RUNNER_TEMP/sis-error.log" || status=$?
+          test "$status" = 2
+          grep -F 'action=update status=2' "$RUNNER_TEMP/sis-error.log"
+          if grep -Fq 'invalid@' "$RUNNER_TEMP/sis-error.log"; then exit 1; fi
+          ./scripts/sis.sh list | grep -F "updated@example.org"
+
       - name: Verify reset guards and data persistence on the disposable runner
         shell: bash
         run: |
