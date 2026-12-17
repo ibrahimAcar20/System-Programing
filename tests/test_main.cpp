@@ -22,6 +22,12 @@ void run(const std::string& test) {
     }
     if (test == "invalid_text") {
         reject({"1", "A", " ", "B", "a@example.org"});
+        for (auto spaces : {u8"\u00A0", u8" \u2003\u202F", u8"\u3000"}) {
+            reject({"1", spaces, "Kaya", "B", "a@example.org"});
+            reject({"1", "A", spaces, "B", "a@example.org"});
+            reject({"1", "A", "Kaya", spaces, "a@example.org"});
+        }
+        sis::validate({"1", u8"İpek\u00A0Nur", "Kaya", "Tıp", "a@example.org"});
         for (auto email : {"", "a@", "a b@example.org", "a..b@example.org", "a@-host.org"})
             reject({"1", "A", "B", "C", email});
         reject({"1", "  ", "Acar", "B", "test@example.org"});

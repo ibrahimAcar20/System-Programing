@@ -13,7 +13,10 @@ static void validate_text(const std::string& text) {
     // Count UTF-8 code points, so Turkish letters do not use two places.
     const auto length = std::count_if(text.begin(), text.end(),
         [](unsigned char c) { return (c & 0xc0) != 0x80; });
-    if (text.find_first_not_of(' ') == std::string::npos || length > 100 ||
+    // Match complete UTF-8 whitespace sequences, including non-breaking spaces.
+    static const std::regex blank(
+        R"(^( |\xC2[\x85\xA0]|\xE1\x9A\x80|\xE2\x80[\x80-\x8A\xA8\xA9\xAF]|\xE2\x81\x9F|\xE3\x80\x80)*$)");
+    if (length > 100 || std::regex_match(text, blank) ||
         std::any_of(text.begin(), text.end(), [](unsigned char c) { return c < 32 || c == 127; }))
         throw std::invalid_argument("Ad, soyad ve bölüm boş olamaz, en çok 100 karakter girin.");
 }

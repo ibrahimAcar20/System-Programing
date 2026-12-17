@@ -13,6 +13,12 @@ case "${1:-}" in
         ;;
     --purge)
         [[ $# == 2 && $2 == "$volume" ]] || fail "Confirm permanent removal with the exact configured volume name."
+        # A failed listing is a Docker error, not proof of an absent volume.
+        volumes=$(docker volume ls --format '{{.Name}}')
+        if ! grep -Fxq -- "$volume" <<< "$volumes"; then
+            printf 'Volume %s is already absent.\n' "$volume"
+            exit 0
+        fi
         owner=$(docker volume inspect -f '{{.Name}} {{index .Labels "sis.project"}}' "$volume")
         [[ "$owner" == "$volume ${label#*=}" ]] || fail "Unexpected volume owner."
         "$root/scripts/stop.sh"

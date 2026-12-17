@@ -134,6 +134,26 @@
 - Eski üç sütunlu tabloda list ilk denemede 6 döndürdü. start.sh eksik sütunları ekledi. Önceki üç alanın sıralı özeti değişmedi. Yayımlanan imajla list 0 döndürdü ve 10/10 CTest geçti.
 - Sırada öz incelemeler ve onaylı birleştirme var. Docker etiketi ile Git sürüm etiketi ayrı işlemlerdir.
 
+### 17 Aralık 2026 — İlk iki PR’ın ayrı ortamda doğrulanması
+
+- Altı taslak develop hedefli. #8, #9, #11 ve #14 için ikişer başarılı kontrol görünüyor. #2 ve #7 CI kurulmadan önce oluşturuldu. #5 kapalı ve panoda Done.
+- Git arşivlerinden c4ae370, 5f25bfe ve 850fe62 sürümleri ayrı klasörlere açıldı. Üçünde ShellCheck geçti. Denemeye özel ağ, volume ve container adları kullanıldı.
+- #2 üzerinde ikinci start sonrası iki container kimliği ve başlangıç zamanı korundu. stop sonrasında ikisi de exited durumundaydı ve ağ hâlâ vardı. #7 ile aynı ortam yeniden başlatıldı, derleme ve 10/10 CTest geçti. #14 stop ağı kaldırdı, volume korundu. Yalnızca deneme volume’u temizlendi.
+- Bunlar teknik doğrulama sonuçlarıdır. Sıradaki iş öğrencinin #2 için başlangıç ve kalıcılık davranışını kendi sözleriyle değerlendirmesi. Birleştirme yapılmadı.
+
+### 17 Aralık 2026 — Teslim öncesi denetim
+
+- Word §6–12 ile GitHub ve ZIP karşılaştırıldı. ZIP içindeki 29 dosya 850fe62 ile birebir aynı. Ayrı ortamda ShellCheck, iki kez başlatma, 10/10 CTest, CRUD, geçersiz e-posta ve yeniden başlatma sonrası veri kalıcılığı geçti. Docker Hub iki etiket için aynı AMD64/ARM64 imaj dizinini döndürdü.
+- Ek testler üç açık nokta gösterdi. Kaynakları eksik kopyada başlangıç hatası iki yeni container’ı çalışır bıraktı. İkinci purge olmayan volume için hata verdi. Sadece U+00A0 içeren ad kabul edildi. Test kaynakları temizlendi. Sırada bu durumlar için güvenli düzeltme ve regresyon testleri var.
+- main ve develop hâlâ 6aa7f75 üzerindeki boş dosyaları içeriyor. PR’lar taslak, öz incelemeler bekliyor. Git v1.0 etiketi yok. Pano özel. Blackboard tarihi ve teslimi doğrulanmadı. Bu denetim sırasında kod veya uzak depo değiştirilmedi.
+
+### 17 Aralık 2026 — Denetim bulgularının giderilmesi (#12, #13)
+
+- start.sh bu çağrının oluşturduğu container ve ağ kimliklerini saklıyor. EXIT tuzağı başarısızlık durumunda sadece bunları temizliyor. Kalıcı volume ve parola dosyası korunuyor. Eksik kaynaklarla yapılan iki ayrı denemede yeni container ve ağ kaldırıldı, mevcut container kimlikleri, başlangıç zamanları ve örnek satır korundu.
+- reset.sh doğrulanmış adla ikinci purge çağrısında 0 döndürdü. Yanlış ad reddedildi. Docker listeleme hatası kaynağın yokluğu olarak yorumlanmıyor.
+- Ad, soyad ve bölümde yalnızca Unicode boşluklarından oluşan girişler reddedildi. İki kelime arasındaki boşluğu içeren geçerli ad kabul edildi. CTest 10/10, ShellCheck ve actionlint geçti. ARM64 ve AMD64 yerel çalışma imajları U+00A0 için 2 döndürdü.
+- Sıradaki doğrulama GitHub Actions ve dağıtım sürümünün kontrolü.
+
 ## Aralık 2026 takvimi
 
 15 Aralık kararıyla çalışma üç güne planlandı. 18 Aralık çalışma planına dahil değil. Blackboard’daki kesin son tarih ve saat henüz doğrulanmadı. Her gün ilgili testleri ve GitHub incelemelerini o işin parçası olarak yürüt.
@@ -150,12 +170,12 @@ Word yönergesi §6–7 asgari sayıları doğruluyor. Her PR için öz inceleme
 
 | Etkinlik | Hedef | Son kontrol |
 | --- | ---: | --- |
-| Commit | 20 | c895e6e itibarıyla 20 |
-| Issue | 8 | 8 açık (#1, #3–#6, #10, #12, #13) |
+| Commit | 20 | 850fe62 itibarıyla 22 |
+| Issue | 8 | 8 açıldı, #5 tamamlandı ve 7 açık |
 | Pull Request | 6 | 6 taslak (#2, #7–#9, #11, #14) |
 | Kod incelemesi | 5 | 6 PR için kontrol listesi var, tamamlanan inceleme 0 |
-| Wiki sayfası veya güncellemesi | 10 | 12 sayfa, 3 Wiki commit’i. Düzenleme sayım yöntemi belirsiz. |
-| Project Board güncellemesi | 15 | 8 görev In Progress, #14 Todo. Puanlama sayımı teyit bekliyor. |
+| Wiki sayfası veya güncellemesi | 10 | 12 sayfa, 4 Wiki commit’i ve toplam 22 sayfa değişikliği. Düzenleme sayım yöntemi belirsiz. |
+| Project Board güncellemesi | 15 | 7 görev In Progress, #5 Done, #14 Todo. Puanlama sayımı teyit bekliyor. |
 
 ## Teslim kontrol listesi
 
@@ -164,7 +184,8 @@ Word yönergesi §6–7 asgari sayıları doğruluyor. Her PR için öz inceleme
 - [x] .gitignore ve güvenli .env.example şablonu
 - [x] Dockerfile, ayrı uygulama ve postgres:latest container'ları, özel bridge ağ ve named volume
 - [x] Docker Compose kullanmadan start.sh, stop.sh, reset.sh, status.sh ve push.sh
-- [x] set -euo pipefail, trap, .env okuma, tekrarlı çalıştırma, hazır olma kontrolü ve ShellCheck
+- [x] set -euo pipefail, .env okuma, hazır olma kontrolü ve ShellCheck
+- [x] Hata halinde yeni kaynakların temizliği ve tekrarlı purge davranışı
 - [x] Yeniden başlatma sonrası verilerin korunduğunu doğrula
 
 ### C++ ve testler — 25 puan

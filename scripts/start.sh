@@ -5,13 +5,37 @@ trap 'printf "start.sh failed at line %s\n" "$LINENO" >&2' ERR
 # shellcheck source=scripts/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
+# Track IDs returned by create, never remove an existing resource by name.
+# Keep persistent storage and its credential even when initialization fails.
+new_app=''
+new_db=''
+new_network=''
+cleanup_failed_start() {
+    local result=$?
+    trap - EXIT
+    if (( result != 0 )); then
+        for id in "$new_app" "$new_db"; do
+            [[ -n "$id" ]] || continue
+            docker stop -t 30 "$id" >/dev/null || true
+            docker rm "$id" >/dev/null || printf 'Could not remove %s\n' "$id" >&2
+        done
+        if [[ -n "$new_network" ]]; then
+            docker network rm "$new_network" >/dev/null || printf 'Could not remove network %s\n' "$new_network" >&2
+        fi
+    fi
+    exit "$result"
+}
+trap cleanup_failed_start EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 app_state=$(container_state "$app_container")
 db_state=$(container_state "$db_container")
 if ! docker image inspect sis-dev:local >/dev/null 2>&1; then
     docker build --target development -t sis-dev:local "$root"
 fi
 if ! docker network inspect "$network" >/dev/null 2>&1; then
-    docker network create --driver bridge --label "$label" "$network" >/dev/null
+    new_network=$(docker network create --driver bridge --label "$label" "$network")
 fi
 network_info=$(docker network inspect -f '{{.Name}} {{.Driver}} {{index .Labels "sis.project"}}' "$network")
 [[ "$network_info" == "$network bridge student-information-system" ]] ||
@@ -48,13 +72,14 @@ else
         (set -C; openssl rand -hex 32 > "$secret")
     fi
     [[ -f "$secret" && -s "$secret" && ! -L "$secret" ]] || fail "Invalid password file."
-    docker run -d --name "$db_container" --label "$label" \
+    new_db=$(docker create --name "$db_container" --label "$label" \
         --network "$network" \
         --mount "type=volume,src=$volume,dst=/var/lib/postgresql" \
         --mount "type=bind,src=$secret,dst=/run/secrets/sis_password,readonly" \
         -e POSTGRES_PASSWORD_FILE=/run/secrets/sis_password \
         -e POSTGRES_DB="$db_name" -e POSTGRES_USER="$db_user" \
-        postgres:latest >/dev/null
+        postgres:latest)
+    docker start "$new_db" >/dev/null
 fi
 
 # TCP avoids the temporary Unix socket used during first-time initialization.
@@ -74,10 +99,11 @@ printf 'PostgreSQL ready: %s on %s\n' "$db_container" "$network"
 
 # Keep the development environment available for docker exec until the CLI is built.
 if [[ "$app_state" == missing ]]; then
-    docker run -d --init --name "$app_container" --label "$label" --network "$network" \
+    new_app=$(docker create --init --name "$app_container" --label "$label" --network "$network" \
         --mount "type=bind,src=$secret,dst=/run/secrets/sis_password,readonly" \
         -e PGHOST="$db_container" -e PGDATABASE="$db_name" -e PGUSER="$db_user" \
-        -e PGCONNECT_TIMEOUT=5 sis-dev:local sleep infinity >/dev/null
+        -e PGCONNECT_TIMEOUT=5 sis-dev:local sleep infinity)
+    docker start "$new_app" >/dev/null
 else
     app_network=$(docker inspect -f '{{range $name, $settings := .NetworkSettings.Networks}}{{println $name}}{{end}}' "$app_container")
     [[ "$app_network" == "$network" ]] || fail "Unexpected application network."

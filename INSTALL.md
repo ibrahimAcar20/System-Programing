@@ -32,12 +32,16 @@ Varsayılanlar için dosya oluşturmanız gerekmez. Özelleştirme gerekiyorsa i
 
 `POSTGRES_PASSWORD` alanını boş bırakın. Parola ilk çalıştırmada proje dışında `~/.config/sis/<volume>.password` dosyasına yazılır. Bu dosyayı koruyun, paylaşmayın ve Git'e eklemeyin. Mevcut volume kullanılırken kullanıcı ve veritabanı adlarını değiştirmek eski verileri taşımaz.
 
+## Başlatma kesilirse
+
+Derleme veya tablo hazırlığı başarısız olursa betik kendi oluşturduğu container’ları ve ağı kaldırır. Önceden var olan kaynakları, veritabanı volume’unu ve parola dosyasını korur. Hatanın nedenini düzelttikten sonra `./scripts/start.sh` komutunu yeniden çalıştırın.
+
 ## Günlük kullanım
 
 - Kaynak değişince `./scripts/sis.sh build` ile yeniden derleyin.
 - `./scripts/stop.sh` container'ları ve ağı kaldırır. Geçici dosyalar kaybolur. `./scripts/start.sh` aynı volume ile yeni container’lar oluşturur.
 - `./scripts/reset.sh --recreate` iki container'ı kaldırıp yeniden oluşturur. **Container içindeki geçici dosyalar silinir.** Veritabanı volume'u korunur. Derleme ve tablo hazırlığı otomatik yapılır.
-- **Kalıcı veri kaybı riski.** `reset.sh --purge VOLUME_ADI` yalnızca yapılandırmadaki volume adını aynen onayladığınızda veritabanını da siler. Demo sırasında kullanmayın.
+- **Kalıcı veri kaybı riski.** `reset.sh --purge VOLUME_ADI` yalnızca yapılandırmadaki volume adını aynen onayladığınızda veritabanını da siler. Aynı onayla tekrar çağrıldığında volume zaten yoksa başarıyla çıkar. Demo sırasında kullanmayın.
 - Dockerfile içindeki geliştirme bağımlılıkları değişirse önce `docker build --target development -t sis-dev:local .` çalıştırın. Yeni imajın mevcut container'a uygulanması için yeniden oluşturma gerekir.
 
 ## Docker Hub imajı

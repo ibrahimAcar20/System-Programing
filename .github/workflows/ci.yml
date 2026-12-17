@@ -93,14 +93,31 @@ jobs:
             -e PGHOST=sis-db -e PGDATABASE=sis -e PGUSER=sis_admin -e PGCONNECT_TIMEOUT=5 \
             sis-release:check list | grep -F "updated@example.org"
 
+      - name: Preserve existing containers on build failure
+        run: |
+          mkdir "$RUNNER_TEMP/incomplete"
+          cp -R scripts .env.example "$RUNNER_TEMP/incomplete/"
+          before=$(docker inspect -f '{{.Id}} {{.State.StartedAt}}' sis-app sis-db)
+          if "$RUNNER_TEMP/incomplete/scripts/start.sh"; then exit 1; fi
+          test "$before" = "$(docker inspect -f '{{.Id}} {{.State.StartedAt}}' sis-app sis-db)"
+          ./scripts/sis.sh list | grep -F "updated@example.org"
+
       - name: Check cleanup on the disposable runner
         run: |
           ./scripts/stop.sh
           ./scripts/stop.sh
           docker volume inspect sis-data >/dev/null
           if docker network inspect sis-net 2>/dev/null; then exit 1; fi
+          if "$RUNNER_TEMP/incomplete/scripts/start.sh"; then exit 1; fi
+          for container in sis-app sis-db; do
+            if docker container inspect "$container" >/dev/null 2>&1; then exit 1; fi
+          done
+          if docker network inspect sis-net >/dev/null 2>&1; then exit 1; fi
+          docker volume inspect sis-data >/dev/null
           ./scripts/start.sh
           ./scripts/sis.sh list | grep -F "updated@example.org"
+          if ./scripts/reset.sh --purge wrong-name; then exit 1; fi
+          ./scripts/reset.sh --purge sis-data
           ./scripts/reset.sh --purge sis-data
           if docker volume inspect sis-data 2>/dev/null; then exit 1; fi
 
