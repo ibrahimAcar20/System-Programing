@@ -57,6 +57,23 @@ jobs:
           ./scripts/sis.sh add 001 "Test Student" "Physics"
           ./scripts/sis.sh list | grep -F "Test Student"
 
+      - name: Verify reset guards and data persistence on the disposable runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          before=$(docker inspect -f '{{.Id}} {{.State.StartedAt}}' sis-app sis-db)
+          docker network create --label sis.project=student-information-system sis-other
+          sed 's/^DOCKER_NETWORK=.*/DOCKER_NETWORK=sis-other/' .env.example > .env
+          if ./scripts/reset.sh --recreate; then
+            echo "Reset accepted a mismatched network"
+            exit 1
+          fi
+          test "$before" = "$(docker inspect -f '{{.Id}} {{.State.StartedAt}}' sis-app sis-db)"
+          rm .env
+          ./scripts/reset.sh --recreate
+          ./scripts/sis.sh build
+          ./scripts/sis.sh list | grep -F "Test Student"
+
       - name: Check release image against the same database
         run: |
           ./scripts/push.sh --check
