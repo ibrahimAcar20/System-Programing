@@ -1,0 +1,21 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build files
+build/
+cmake-build-*/
+*.o
+*.out
+
+# Application logs
+*.log
+logs/
+
+# IDE settings
+.vscode/
+.idea/
+
+# macOS files
+.DS_Store
