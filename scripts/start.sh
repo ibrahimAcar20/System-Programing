@@ -88,3 +88,6 @@ docker exec "$app_container" sh -ec '
     test -s /run/secrets/sis_password
 ' sh "$db_container" "$db_name" "$db_user"
 printf 'Development container ready: %s\n' "$app_container"
+
+"$root/scripts/sis.sh" build
+"$root/scripts/sis.sh" init
