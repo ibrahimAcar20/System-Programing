@@ -1,0 +1,144 @@
+name: SIS CI
+
+on:
+  push:
+    branches: ['feature/**', develop, main]
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tested image to Docker Hub from main
+        type: boolean
+        default: false
+      version:
+        description: Release tag (vX.Y or vX.Y.Z)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sis-ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check Bash scripts
+        run: |
+          for script in scripts/*.sh; do bash -n "$script"; done
+          shellcheck -x scripts/*.sh
+
+      # The hosted runner is disposable. start.sh creates the bridge, volume,
+      # password file and containers, then waits for a successful SQL query.
+      - name: Start isolated PostgreSQL and development containers
+        run: |
+          ./scripts/start.sh
+          ./scripts/status.sh
+
+      - name: Check repeatable startup
+        run: ./scripts/start.sh
+
+      - name: Run CTest
+        run: ./scripts/sis.sh test
+
+      - name: Verify CLI against the temporary database
+        run: |
+          ./scripts/sis.sh init
+          ./scripts/sis.sh add 001 Test Student Physics test@example.org
+          ./scripts/sis.sh update 001 --email updated@example.org
+          ./scripts/sis.sh list | grep -F "updated@example.org"
+
+      - name: Reject malformed email without changing the record or logging its value
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          ./scripts/sis.sh update 001 --email invalid@ 2> "$RUNNER_TEMP/sis-error.log" || status=$?
+          test "$status" = 2
+          grep -F 'action=update status=2' "$RUNNER_TEMP/sis-error.log"
+          if grep -Fq 'invalid@' "$RUNNER_TEMP/sis-error.log"; then exit 1; fi
+          ./scripts/sis.sh list | grep -F "updated@example.org"
+
+      - name: Verify reset guards and data persistence on the disposable runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          before=$(docker inspect -f '{{.Id}} {{.State.StartedAt}}' sis-app sis-db)
+          docker network create --label sis.project=student-information-system sis-other
+          sed 's/^DOCKER_NETWORK=.*/DOCKER_NETWORK=sis-other/' .env.example > .env
+          if ./scripts/reset.sh --recreate; then
+            echo "Reset accepted a mismatched network"
+            exit 1
+          fi
+          test "$before" = "$(docker inspect -f '{{.Id}} {{.State.StartedAt}}' sis-app sis-db)"
+          rm .env
+          ./scripts/reset.sh --recreate
+          ./scripts/sis.sh list | grep -F "updated@example.org"
+
+      - name: Check release image against the same database
+        run: |
+          ./scripts/push.sh --check
+          docker run --rm --network sis-net --user "$(id -u):$(id -g)" \
+            --mount "type=bind,src=$HOME/.config/sis/sis-data.password,dst=/run/secrets/sis_password,readonly" \
+            -e PGHOST=sis-db -e PGDATABASE=sis -e PGUSER=sis_admin -e PGCONNECT_TIMEOUT=5 \
+            sis-release:check list | grep -F "updated@example.org"
+
+      - name: Preserve existing containers on build failure
+        run: |
+          mkdir "$RUNNER_TEMP/incomplete"
+          cp -R scripts .env.example "$RUNNER_TEMP/incomplete/"
+          before=$(docker inspect -f '{{.Id}} {{.State.StartedAt}}' sis-app sis-db)
+          if "$RUNNER_TEMP/incomplete/scripts/start.sh"; then exit 1; fi
+          test "$before" = "$(docker inspect -f '{{.Id}} {{.State.StartedAt}}' sis-app sis-db)"
+          ./scripts/sis.sh list | grep -F "updated@example.org"
+
+      - name: Check cleanup on the disposable runner
+        run: |
+          ./scripts/stop.sh
+          ./scripts/stop.sh
+          docker volume inspect sis-data >/dev/null
+          if docker network inspect sis-net 2>/dev/null; then exit 1; fi
+          if "$RUNNER_TEMP/incomplete/scripts/start.sh"; then exit 1; fi
+          for container in sis-app sis-db; do
+            if docker container inspect "$container" >/dev/null 2>&1; then exit 1; fi
+          done
+          if docker network inspect sis-net >/dev/null 2>&1; then exit 1; fi
+          docker volume inspect sis-data >/dev/null
+          ./scripts/start.sh
+          ./scripts/sis.sh list | grep -F "updated@example.org"
+          if ./scripts/reset.sh --purge wrong-name; then exit 1; fi
+          ./scripts/reset.sh --purge sis-data
+          ./scripts/reset.sh --purge sis-data
+          if docker volume inspect sis-data 2>/dev/null; then exit 1; fi
+
+      - name: Publish verified version to Docker Hub
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+        env:
+          VERSION: ${{ inputs.version }}
+          HUB_USER: ${{ vars.DOCKERHUB_USERNAME }}
+          HUB_REPO: ${{ vars.DOCKERHUB_REPOSITORY }}
+          HUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "Expected vX.Y or vX.Y.Z"; exit 1; }
+          [[ "$HUB_USER" =~ ^[a-z0-9][a-z0-9_-]*$ && "$HUB_REPO" =~ ^[a-z0-9][a-z0-9_-]*$ && -n "$HUB_TOKEN" ]] ||
+            { echo "Check Docker Hub variables and secret"; exit 1; }
+          image="docker.io/$HUB_USER/$HUB_REPO:$VERSION"
+          printf '%s' "$HUB_TOKEN" | docker login --username "$HUB_USER" --password-stdin
+          trap 'docker logout >/dev/null' EXIT
+          docker tag sis-release:check "$image"
+          docker push "$image"
+          if [[ "$VERSION" == v1.0 ]]; then
+            docker tag "$image" "${image%:*}:latest"
+            docker push "${image%:*}:latest"
+          fi
