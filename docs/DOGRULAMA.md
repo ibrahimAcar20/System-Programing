@@ -1,8 +1,16 @@
 # SIS sürüm doğrulaması · 17 Aralık 2026
 
+## Beş alanlı sürüm
+
+[Kaynak 4a80dbc](https://github.com/ibrahimAcar20/System-Programing/tree/4a80dbc) · [Dal kontrolleri](https://github.com/ibrahimAcar20/System-Programing/actions/runs/50062330188) · [PR kontrolleri](https://github.com/ibrahimAcar20/System-Programing/actions/runs/50062339141)
+
+10 CTest senaryosu geçti. Ayrıca CI, hatalı e-posta için çıkış kodu 2 döndüğünü, günlüğe adresin yazılmadığını ve kayıtlı adresin değişmediğini doğruladı. Geçici ortamda iki başlatma, iki durdurma ve aynı veriyi yeniden okuma başarılı oldu. Tam temizleme yalnızca geçici test kaynaklarında denendi. Docker Hub yayını bekliyor.
+
+## Önceki sürümün arşiv denemesi
+
 [Kaynak sürümü](https://github.com/ibrahimAcar20/System-Programing/tree/e5f6841) · [GitHub Actions sonucu](https://github.com/ibrahimAcar20/System-Programing/actions/runs/49859891770) · [Kurulum](../INSTALL.md) · [Canlı demo](../MANUAL.md)
 
-## Doğrulanan davranışlar
+### Önceki sürümde doğrulanan davranışlar
 
 | Kontrol | Yöntem | Sonuç |
 | --- | --- | --- |
@@ -19,15 +27,15 @@ Yerel denemede geliştirme imajı önbellekten kullanıldı. GitHub Actions üze
 
 | CTest | Kontrol edilen koşul |
 | --- | --- |
-| add | Commit sonrasında öğrenci yeni bir sorguda görünür. |
+| add | Eski tablo iki kez güncellenir. Eski kayıt korunur ve yeni ekleme commit sonrasında görünür. |
 | list | İki kayıt öğrenci numarası sırasıyla döner. |
-| update | Numara aynı kalırken ad ve bölüm güncellenir. |
+| update | Ad, soyad ve bölüm güncellenir. Ardından tek başına e-posta değişir. |
 | delete | Silinen kayıt sonraki sorguda görünmez. |
 | missing | Var olmayan numarada güncelleme ve silme başarısız olur. |
 | duplicate | Aynı numara ikinci defa eklenemez. |
 | rollback | İkinci yazma başarısız olunca aynı işlemdeki ilk yazma da geri alınır. |
 | invalid_id | Boş, negatif, harf içeren veya fazla uzun numaralar reddedilir. |
-| invalid_text | Boş, kontrol karakteri içeren veya fazla uzun alanlar reddedilir. |
+| invalid_text | Boş soyad, hatalı e-posta, kontrol karakterleri ve çok uzun alanlar reddedilir. |
 | parameters | Kesme işareti ve SQL benzeri içerik veri olarak saklanır. |
 
 ## Yeniden doğrulama
@@ -37,7 +45,6 @@ Proje kökünde Docker çalışırken aşağıdaki komutları sırayla uygulayı
 ```bash
 ./scripts/start.sh
 ./scripts/status.sh
-./scripts/sis.sh build
 ./scripts/sis.sh test
 ./scripts/push.sh --check
 ```
