@@ -1,0 +1,49 @@
+name: SIS CI
+
+on:
+  push:
+    branches: ['feature/**', develop, main]
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sis-ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check Bash scripts
+        run: |
+          for script in scripts/*.sh; do bash -n "$script"; done
+          shellcheck -x scripts/*.sh
+
+      # The hosted runner is disposable. start.sh creates the bridge, volume,
+      # password file and containers, then waits for a successful SQL query.
+      - name: Start isolated PostgreSQL and development containers
+        run: |
+          ./scripts/start.sh
+          ./scripts/status.sh
+
+      - name: Compile CLI and tests with CMake
+        run: ./scripts/sis.sh build
+
+      - name: Run CTest
+        run: ./scripts/sis.sh test
+
+      - name: Verify CLI against the temporary database
+        run: |
+          ./scripts/sis.sh init
+          ./scripts/sis.sh add 001 "Test Student" "Physics"
+          ./scripts/sis.sh list | grep -F "Test Student"

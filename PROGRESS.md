@@ -65,6 +65,18 @@
 - Çalıştırma sırası `./scripts/start.sh`, `./scripts/sis.sh build`, `./scripts/sis.sh init`, `./scripts/sis.sh list`. Kaynak değiştiğinde veya container yeniden oluşturulduğunda build tekrarlanır. `./scripts/sis.sh test` geçici tablolar kullanır. Örnek ekleme komutu `./scripts/sis.sh add 001 "İpek Kaya" "Yazılım"`. Silmek için `delete 001 --confirm` gerekir.
 - **Sıradaki iş** — GitHub incelemelerini planla. Docker imajında CLI derlemesini ve CI testlerini otomatikleştir. Docker Hub yayını, belgeler ve demo hazırlığı bekliyor.
 
+### 16 Aralık 2026 — GitHub görevleri ve taslak PR
+
+- [Taslak PR #2](https://github.com/ibrahimAcar20/System-Programing/pull/2) Docker ve Bash için feature/docker-bash-setup dalından develop dalına açıldı. Issue #1 ile ilişkili. 12 dosya, 0 inceleme. Birleştirme yapılmadı.
+- [SIS Board](https://github.com/users/ibrahimAcar20/projects/1/views/2) üzerinde #1 In Progress. C++ incelemesi #3, GitHub Actions #4, Docker Hub #5 ve belgeler/demo #6 Todo. GitHub CLI ile görev ve pano kayıtları doğrulandı.
+- Sıradaki iş #2 için gerçek inceleme. C++ dalı Docker değişikliklerini içerdiğinden Docker PR'ı birleştikten sonra develop ile C++ farkını yeniden kontrol et. #4 için CI hazırlığı paralel ilerleyebilir.
+
+### 16 Aralık 2026 — Issue #4, GitHub Actions
+
+- Yerel `feature/ci` dalı öğrenci uygulamasının 5f25bfe sürümünden açıldı. İş akışı feature dallarına, develop ve main'e gönderimlerde ve develop ya da main hedefli PR'larda çalışacak. Depo erişimi salt okunur. Docker Hub yayını kapsam dışında.
+- actionlint, Bash sözdizimi, ShellCheck ve git diff --check geçti. Ayrı Docker kaynaklarında mevcut geliştirme imajı kullanılarak CMake derlemesi, 10/10 CTest ve örnek öğrenci ekleme/listeleme doğrulandı. Geçici ortamda kasıtlı test hatası ve boş test kümesi ayrı ayrı 8 çıkış kodu verdi. Bu denemeler proje testlerini değiştirmedi.
+- #4 panoda In Progress olarak doğrulandı. Bu commit oluşturulurken GitHub çalıştırması henüz başlamadı.
+
 ## Aralık 2026 takvimi
 
 15 Aralık kararıyla çalışma üç güne planlandı. 18 Aralık çalışma planına dahil değil. Blackboard’daki kesin son tarih ve saat henüz doğrulanmadı. Her gün ilgili testleri ve GitHub incelemelerini o işin parçası olarak yürüt.
@@ -81,12 +93,12 @@
 
 | Etkinlik | Hedef | Son kontrol |
 | --- | ---: | --- |
-| Commit | 20 | Aktif dal geçmişinde 8 |
-| Issue | 8 | 1 açık (#1) |
-| Pull Request | 6 | 0 |
-| Kod incelemesi | 5 | Kontrol edilmedi |
+| Commit | 20 | Aktif dal geçmişinde 9 |
+| Issue | 8 | 5 açık (#1, #3–#6) |
+| Pull Request | 6 | 1 taslak (#2) |
+| Kod incelemesi | 5 | #2 üzerinde 0 |
 | Wiki sayfası veya güncellemesi | 10 | Kontrol edilmedi |
-| Project Board güncellemesi | 15 | #1 eklendi ve durumu değiştirildi. Puanlama sayımı teyit bekliyor. |
+| Project Board güncellemesi | 15 | 5 görev panoda, #1 ve #4 In Progress, 3 görev Todo. Puanlama sayımı teyit bekliyor. |
 
 ## Teslim kontrol listesi
 

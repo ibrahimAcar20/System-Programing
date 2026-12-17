@@ -16,6 +16,6 @@ if [[ ${1:-} == build ]]; then
 fi
 docker exec "$app_container" test -x /tmp/sis-build/sis || fail "Run ./scripts/sis.sh build first."
 if [[ ${1:-} == test ]]; then
-    exec docker exec "$app_container" ctest --test-dir /tmp/sis-build --output-on-failure
+    exec docker exec "$app_container" ctest --test-dir /tmp/sis-build --output-on-failure --no-tests=error
 fi
 exec docker exec "$app_container" /tmp/sis-build/sis "$@"
