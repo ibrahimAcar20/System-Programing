@@ -1,65 +1,74 @@
-# SIS • Öğrenci Bilgi Sistemi
+# Student Information System (SIS)
 
-SIS, öğrenci numarası, ad, soyad, bölüm ve e-posta bilgilerini PostgreSQL'de saklayan bir C++17 komut satırı uygulamasıdır. Öğrencileri ekler, listeler, günceller ve açık onayla siler.
+Bu proje, Sistem Programlama dersi için geliştirilen bir öğrenci bilgi sistemidir. Terminalden öğrenci ekleyebilir, kayıtları listeleyebilir, güncelleyebilir ve silebilirsiniz. Her kayıtta öğrenci numarası, ad, soyad, bölüm ve e-posta adresi bulunur.
 
-## Hazır uygulama imajı
+## İlk çalıştırma
 
-[Docker Hub · ibrahimacr20/sis-project-app](https://hub.docker.com/r/ibrahimacr20/sis-project-app)
+Docker Desktop veya Docker Engine çalışırken proje klasöründe bir Bash terminali açın. İlk kurulum için internet bağlantısı gerekir.
 
-`v1.0` ve `latest` etiketleri Linux AMD64 ve ARM64 için yayımlandı. Belirli bir sürümü denemek için aşağıdaki komutları çalıştırın.
+```bash
+./scripts/start.sh
+./scripts/status.sh
+./scripts/sis.sh list
+```
+
+`start.sh` veritabanını başlatır, bağlantıyı kontrol eder ve C++ uygulamasını derler. `status.sh` ile iki container'ın durumunu görebilirsiniz. Henüz öğrenci eklemediyseniz listede yalnızca sütun başlıkları görünür.
+
+## Örnek öğrenci kaydı
+
+Listede `00942` numarası boşsa aşağıdaki örneği deneyebilirsiniz. Numara kullanılıyorsa tüm komutlarda başka bir boş numara seçin.
+
+```bash
+./scripts/sis.sh add 00942 Deniz Kaya "Bilgisayar Mühendisliği" deniz@example.org
+./scripts/sis.sh update 00942 --email deniz.kaya@example.org
+./scripts/sis.sh list
+```
+
+Son komutun çıktısında Deniz Kaya'nın yeni e-posta adresini görmeniz gerekir. Aynı numarayı tekrar eklemeyi denerseniz program hata verir ve mevcut kayıt korunur.
+
+Yalnızca kendi eklediğiniz örnek kaydı silmek için numarayı kontrol edin. Silme işlemi açık onay gerektirir.
+
+```bash
+./scripts/sis.sh delete 00942 --confirm
+```
+
+## Veriler nerede tutuluyor?
+
+C++17 uygulaması `sis-app` içinde, PostgreSQL ise `sis-db` içinde çalışır. Bash betikleri bu iki container'ı Docker Compose kullanmadan aynı özel ağa (`sis-net`) bağlar. Uygulama, PostgreSQL'e libpqxx ile bağlanır.
+
+Program girişleri kontrol eder ve öğrenci bilgilerini SQL sorgusuna ayrı parametreler olarak gönderir. Bir işlemdeki değişiklikler başarılı olursa birlikte kaydedilir (commit). Hata oluşursa işlem geri alınır (rollback). Program işlem adını ve sonuç kodunu günlüğe yazar.
+
+İşiniz bittiğinde `./scripts/stop.sh` ile container'ları ve ağı kaldırabilirsiniz. Kayıtlar `sis-data` adlı Docker volume'unda kalır. Tekrar `./scripts/start.sh` çalıştırdığınızda aynı kayıtları görebilirsiniz.
+
+## Testler
+
+Sistem çalışırken testleri başlatın.
+
+```bash
+./scripts/sis.sh test
+```
+
+Testler geçici tablolar kullanır. Beklenen sonuç `100% tests passed, 0 tests failed out of 10`. GitHub Actions da Bash betiklerini ShellCheck ile kontrol eder, projeyi CMake ile derler ve testleri çalıştırır.
+
+## Docker Hub
+
+[Uygulama imajı](https://hub.docker.com/r/ibrahimacr20/sis-project-app) Linux AMD64 ve ARM64 için `v1.0` ve `latest` etiketleriyle yayımlandı. Veritabanına bağlanmadan yardım ekranını görmek için şu komutları kullanabilirsiniz.
 
 ```bash
 docker pull ibrahimacr20/sis-project-app:v1.0
 docker run --rm --network none ibrahimacr20/sis-project-app:v1.0 --help
 ```
 
-Yardım ekranı veritabanı gerektirmez. Öğrenci işlemlerinden önce proje kökünde `./scripts/start.sh` çalıştırın. Bu adım eski tablolara soyad ve e-posta sütunlarını da ekler.
+## Proje dosyaları
 
-## İlk çalıştırma
+- `src/main.cpp` terminal komutlarını işler ve veritabanı işlemlerini yönetir.
+- `src/database.cpp` bağlantıyı ve öğrenci tablosunu hazırlar.
+- `src/student_service.cpp` girişleri kontrol eder ve SQL sorgularını çalıştırır.
+- `tests/test_main.cpp` öğrenci işlemlerini, hata durumlarını ve rollback davranışını sınar.
+- `Dockerfile` geliştirme, derleme ve çalıştırma ortamlarını tanımlar.
 
-Docker Desktop veya Docker Engine çalışırken, Bash bulunan bir terminalde proje kökünden çalıştırın. İlk kurulumda internet bağlantısı gerekir.
+[Kurulum](INSTALL.md) · [Kullanım kılavuzu](MANUAL.md) · [Test sonuçları](docs/DOGRULAMA.md) · [Canlı demo](docs/DEMO.md) · [Sunum](docs/SIS-Sunum.pdf)
 
-```bash
-./scripts/start.sh
-./scripts/sis.sh list
-./scripts/sis.sh test
-```
+## Kaynaklar
 
-İlk liste boşsa yalnızca sütun başlıklarını görürsünüz. Testlerde beklenen sonuç `100% tests passed, 0 tests failed out of 10`. Çalışmanız bittiğinde `./scripts/stop.sh` ile iki container'ı ve ağı kaldırabilirsiniz. Kayıtlar volume içinde saklanır.
-
-[Kurulum ve yapılandırma](INSTALL.md) · [Öğrenci işlemleri ve canlı demo](MANUAL.md)
-
-## Bir komut nasıl çalışır?
-
-```text
-Terminal → scripts/sis.sh → sis-app (C++17 ve libpqxx)
-                                │
-                         sis-net üzerinden TCP
-                                ↓
-                           sis-db (PostgreSQL) → sis-data
-```
-
-`sis.sh` derlenmiş programı uygulama container'ında çalıştırır. Program girişleri doğrular ve değerleri SQL sorgusuna ayrı parametreler olarak verir. PostgreSQL verileri kalıcı Docker volume'unda tutar. Bu kurulumda bilgisayarın 5432 portunu açmak gerekmez.
-
-| Dosya | Sorumluluk |
-| --- | --- |
-| `src/main.cpp` | Komut seçimi, işlem sınırları, günlük ve çıkış kodları |
-| `src/database.cpp` | Bağlantı için parola dosyası ve tablo oluşturma |
-| `src/student_service.cpp` | Giriş doğrulaması ve SQL sorguları |
-| `tests/test_main.cpp` | Geçici tablolarda işlem testleri ve giriş doğrulama |
-| `Dockerfile` | Geliştirme, derleme ve çalıştırma imajları |
-
-## Otomatik kontroller
-
-GitHub Actions, bu iş akışını içeren `feature/**`, `develop` ve `main` dallarına gönderimlerde ve `develop` veya `main` hedefli PR'larda Bash betiklerini denetler, CMake ile derler ve testleri çalıştırır. Yayın imajını ayrıca geçici veritabanına bağlar. Docker Hub yayını için [kurulum belgesindeki](INSTALL.md) ayrı yayın adımı gerekir.
-
-[Doğrulama raporu ve test kapsamı](docs/DOGRULAMA.md)
-
-[Sunum ve beş dakikalık demo provası](docs/DEMO.md)
-
-## Teknik başvuru kaynakları
-
-- [Docker volume yönetimi](https://docs.docker.com/engine/storage/volumes/) — PostgreSQL verilerinin container yeniden oluşturulduğunda korunması.
-- [PostgreSQL pg_isready](https://www.postgresql.org/docs/current/app-pg-isready.html) — başlangıç sırasında sunucunun bağlantı kabul edip etmediğinin denetlenmesi.
-- [PostgreSQL işlemleri](https://www.postgresql.org/docs/current/tutorial-transactions.html) — aynı işlemdeki değişikliklerin birlikte kaydedilmesi veya geri alınması.
-- [CTest komut kılavuzu](https://cmake.org/cmake/help/latest/manual/ctest.1.html) — derlenmiş testleri çalıştırma ve hata çıktısını inceleme.
+[Docker volumes](https://docs.docker.com/engine/storage/volumes/) · [PostgreSQL pg_isready](https://www.postgresql.org/docs/current/app-pg-isready.html) · [PostgreSQL transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html) · [CTest](https://cmake.org/cmake/help/latest/manual/ctest.1.html)
